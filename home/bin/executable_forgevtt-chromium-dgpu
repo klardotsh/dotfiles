@@ -11,4 +11,4 @@ exec "${CHROMIUM}" \
 	--render-node-override=/dev/dri/renderD128 \
 	--enable-features=TouchpadOverscrollHistoryNavigation \
 	--process-per-site \
-	$@
+	"$@"

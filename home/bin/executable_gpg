@@ -6,4 +6,4 @@
 # config --global gpg.program /this/script/path.sh
 
 echo UPDATESTARTUPTTY | gpg-connect-agent >/dev/null
-/usr/bin/gpg2 $@
+/usr/bin/gpg2 "$@"

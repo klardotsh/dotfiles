@@ -7,7 +7,18 @@ ROOT_CONFIG = $$(pwd)/root/.chezmoi.root.toml
 
 .PHONY: bootstrap user-init user-status user-diff user-dry-run user-apply \
 	user-add user-postapply systemd-user system-status system-diff system-dry-run \
-	system-apply system-add
+	system-apply system-add lint
+
+LINT_SCRIPT = home/bin/executable_tmux.sh
+# ASCII 35 is '#'. A literal '#' in a make variable starts a comment.
+SHELL_SCRIPTS = $(shell git ls-files -z | xargs -0 awk 'FNR == 1 && substr($$0, 1, 2) == sprintf("%c!", 35) && /(\/(sh|bash|dash|ksh)|env[ ]+(sh|bash|dash|ksh))( |$$)/ { print FILENAME }')
+
+# Older shell scripts have pre-existing warning-level findings. Gate every
+# shell script on errors, and check the maintained script at full severity.
+lint:
+	@command -v shellcheck >/dev/null 2>&1 || { printf '%s\n' 'shellcheck is not installed' >&2; exit 1; }
+	@shellcheck -x -S error $(SHELL_SCRIPTS)
+	@shellcheck -x $(LINT_SCRIPT)
 
 bootstrap: user-init
 	@$(MAKE) systemd-user
