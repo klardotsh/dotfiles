@@ -41,13 +41,10 @@ window#waybar {
 #custom-date,
 #custom-slopstat,
 #custom-voxtype,
+#custom-volume,
+#custom-network,
 #clock,
-#battery,
-#pulseaudio,
-#wireplumber,
-#network,
 #memory,
-#mpris,
 #window,
 #tray {
 	background-color: @bg-dark;
@@ -76,27 +73,37 @@ window#waybar {
     margin-right: 0.5em;
 }
 
-#battery {
-    color: #9ece6a;
+#custom-volume {
+	color: #e0af68;
 }
 
-#battery.charging {
-    color: #9ece6a;
+#custom-volume.full {
+	color: #9ece6a;
 }
 
-#battery.warning:not(.charging) {
-    background-color: #f7768e;
-    color: @bg-dark;
-    border-radius: 0.25em;
+#custom-volume.attenuated {
+	color: #e0af68;
 }
 
-#network {
+#custom-volume.muted {
+	color: #6272a4;
+}
+
+#custom-volume.overamplified {
 	color: #f7768e;
+}
+
+#custom-network {
+	color: #7dcfff;
 	border-radius: 0.25em 0px 0px 0.25em;
 }
 
-#pulseaudio, #wireplumber {
-	color: #e0af68;
+#custom-network.ethernet {
+	color: #9ece6a;
+}
+
+#custom-network.disconnected {
+	color: #f7768e;
 }
 
 #custom-voxtype.recording {

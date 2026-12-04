@@ -8,15 +8,13 @@
 	"modules-center": ["niri/window", "sway/window"],
 	"modules-right": [
 		"custom/slopstat",
-		"mpris",
 		"tray",
 		"custom/voxtype",
 		"custom/weather",
 		//"cpu",
 		"memory",
-		"network",
-		"wireplumber",
-		"battery",
+		"custom/network",
+		"custom/volume",
 		"clock"
 	],
     // Modules configuration
@@ -55,46 +53,23 @@
 	"memory": {
 		"format": " {}%"
 	},
-	"battery": {
-		"states": {
-			"warning": 30,
-			"critical": 15,
-		},
-		"format": "{icon} {capacity}% ({time})",
-		"format-charging": "󰂄 {capacity}%",
-		"format-plugged": "󰂄{capacity}%",
-		"format-alt": "{time} {icon}",
-		"format-full": "󱈑 {capacity}%",
-		"format-icons": ["󱊡", "󱊢", "󱊣"]
+	// Compact indicators. See ~/bin/waybar-{volume,network}.sh for behavior.
+	// Battery lives in the tray (upowerwaytray), not in the bar.
+	"custom/volume": {
+		"exec": "~/bin/waybar-volume.sh",
+		"return-type": "json",
+		"interval": 1,
+		"tooltip": true,
+		"on-click": "pwvucontrol"
 	},
-	"network": {
-		"format-wifi": "  {essid}",
-		"format-ethernet": "",
-		"format-linked": " {ifname} (No IP)",
-		"format-disconnected": "⚠ Disconnected",
-		"format-alt": " {ifname}: {ipaddr}/{cidr}",
-		"tooltip-format": " {ifname}: {ipaddr}/{cidr}",
-	},
-	"pulseaudio": {
-		"format": "{icon} {volume}%",
-		"format-bluetooth": "{volume}% {icon}",
-		"format-muted": "",
-		"format-icons": {
-			"headphones": "",
-			"handsfree": "",
-			"headset": "",
-			"phone": "",
-			"portable": "",
-			"car": "",
-			"default": ["", ""]
-		},
-	},
-	"wireplumber": {
-		"format": "{icon} {volume}%",
-		"format-bluetooth": "{volume}% {icon}",
-		"format-muted": "",
-		"format-icons": ["", "", ""]
-		// "on-click": "helvum",
+	// iwd owns Wi-Fi; its built-in netconfig owns addressing. If we move to
+	// systemd-networkd later, only /etc/iwd/main.conf and .network files change.
+	"custom/network": {
+		"exec": "~/bin/waybar-network.sh",
+		"return-type": "json",
+		"interval": 5,
+		"tooltip": true,
+		"on-click": "ghostty -e impala"
 	},
 	"custom/weather": {
 		"format": "{}",
@@ -104,14 +79,6 @@
 		"return-type": "json",
 		"exec": "~/bin/weather-waybar.sh",
 		"exec-if": "ping -c1 wttr.in",
-	},
-	"mpris": {
-		"format": "{status_icon} {player}: {artist} :: {title}",
-		"tooltip-format": "{album} :: {length}",
-		"status-icons": {
-			"playing": "▶",
-			"paused": "⏸︎"
-		},
 	},
 	"custom/slopstat": {
 		"format": "🤖 {}",
