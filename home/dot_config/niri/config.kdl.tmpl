@@ -216,6 +216,13 @@ spawn-at-startup "swww-daemon"
 spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
 spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
 
+// Volume/mute OSD (GURU gui-apps/swayosd), replacing the old always-on bar text.
+spawn-sh-at-startup "command -v swayosd-server >/dev/null && exec swayosd-server"
+
+// Battery tray icon (klardotsh overlay sys-power/upowerwaytray). Hosts without a
+// battery skip it, so this stays in the shared config.
+spawn-sh-at-startup "if command -v upowerwaytray >/dev/null && ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then for i in 1 2 3 4 5 6 7 8 9 10; do upowerwaytray && exit 0; sleep 2; done; fi"
+
 cursor {
 	// https://www.pling.com/p/1932768
 	xcursor-theme "Simp1e-Rose-Pine"
@@ -339,14 +346,20 @@ binds {
 
     // Example volume keys mappings for PipeWire & WirePlumber.
     // The allow-when-locked=true property makes them work even when the session is locked.
-    XF86AudioRaiseVolume  allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.1+"; }
-    XF86AudioLowerVolume  allow-when-locked=true { spawn "wpctl" "set-volume" "@DEFAULT_AUDIO_SINK@" "0.1-"; }
-    XF86AudioMute         allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SINK@" "toggle"; }
-    XF86AudioMicMute      allow-when-locked=true { spawn "wpctl" "set-mute" "@DEFAULT_AUDIO_SOURCE@" "toggle"; }
+    // On woods (JDS Labs Element IV) the sink has no USB mixer controls, so any
+    // level below 100% is software attenuation. Keep it at 100% there and use
+    // the amp's knob; ~/bin/waybar-volume.sh flags anything below 100%.
+    XF86AudioRaiseVolume  allow-when-locked=true { spawn "swayosd-client" "--output-volume" "+10"; }
+    XF86AudioLowerVolume  allow-when-locked=true { spawn "swayosd-client" "--output-volume" "-10"; }
+    XF86AudioMute         allow-when-locked=true { spawn "swayosd-client" "--output-volume" "mute-toggle"; }
+    XF86AudioMicMute      allow-when-locked=true { spawn "swayosd-client" "--input-volume" "mute-toggle"; }
 	XF86MonBrightnessUp   allow-when-locked=true { spawn "light" "-A" "5"; }
 	XF86MonBrightnessDown allow-when-locked=true { spawn "light" "-U" "5"; }
-	XF86AudioPlay         allow-when-locked=true { spawn "playerctl" "play-pause"; }
-	XF86AudioNext         allow-when-locked=true { spawn "playerctl" "next"; }
+	// MPRIS is no longer in the bar; media keys and Mod+M surface it as an OSD.
+	XF86AudioPlay         allow-when-locked=true { spawn "swayosd-client" "--playerctl" "play-pause"; }
+	XF86AudioPrev         allow-when-locked=true { spawn "swayosd-client" "--playerctl" "prev"; }
+	XF86AudioNext         allow-when-locked=true { spawn "swayosd-client" "--playerctl" "next"; }
+	Mod+M allow-when-locked=true { spawn-sh "exec ~/bin/now-playing.sh"; }
 
 	Mod+Alt+Shift+D { spawn "voxtype" "record" "toggle"; }
 	Mod+Alt+Shift+X { spawn "voxtype" "record" "cancel"; }
