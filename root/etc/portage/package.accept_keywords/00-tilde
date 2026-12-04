@@ -183,3 +183,6 @@ net-misc/magic-wormhole-rust ~amd64
 app-editors/zed ~amd64
 
 media-video/obs-studio ~amd64
+
+# No stable pwvucontrol yet; the bar's volume icon opens it.
+media-sound/pwvucontrol ~amd64
