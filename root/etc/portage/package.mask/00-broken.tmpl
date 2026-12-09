@@ -3,22 +3,24 @@ media-fonts/roboto::4nykey
 
 {{- if eq .chezmoi.hostname "woods" }}
 
-# Lock the dist-kernel to the 7.2.x series as a whole; no per-release names.
-# ::gentoo dropped every 7.2.x ebuild, so an unlocked @world installs the 6.18.63
-# LTS downgrade and then fails in prepare: this machine carries out-of-tree amdgpu
-# patches under /etc/portage/patches/sys-kernel/gentoo-kernel/, and 0002 there
-# targets dc_dmub_srv_handle_failure(), which does not exist before 7.x. Verified
-# on a tree prepared exactly like the ebuild (base + patch-6.18.63 + gentoo
-# patchset): 0001, 0003 and 0004 apply, 0002 fails. On 7.3.4 it is 0001 that
-# fails, so no released series takes all four except the 7.2.x we run.
-# The next 7.2.x ebuild to land becomes selectable on its own. This also covers
-# 6.18.33 and 6.18.33_p1, whose upstream sources changed size without
-# regenerated manifests.
+# Allow Linux 7.3. Mask 7.4 and newer, and keep the pre-7.2 floor.
+# ZFS gated the 7.3 move. sys-fs/zfs-2.4.5 supports Linux 7.3 (upstream META:
+# Linux-Maximum 7.3). ::gentoo has no 2.4.5 ebuild yet, so the klardotsh
+# overlay packages the final 2.4.5 release as zfs-2.4.5_rc1. That version
+# sorts below 2.4.5, so ::gentoo's ebuild replaces it automatically when it
+# appears. Drop the overlay ebuild at that point.
+# The amdgpu patch 0004-skip-dm-resume-headless.patch under
+# /etc/portage/patches/sys-kernel/gentoo-kernel/ targets dm_resume() in
+# amdgpu_dm.c. It applies to 7.3.8 (verified 2026-12-09 at offset -1930 with
+# zero fuzz) and to 7.2.x.
+# The <7.2 floor blocks a 6.18.x LTS downgrade. This also covers 6.18.33 and
+# 6.18.33_p1, whose upstream sources changed size without regenerated
+# manifests.
 # chihiro is Intel and has no such patches, so it tracks kernels normally.
 <sys-kernel/gentoo-kernel-7.2
->=sys-kernel/gentoo-kernel-7.3
+>=sys-kernel/gentoo-kernel-7.4
 <virtual/dist-kernel-7.2
->=virtual/dist-kernel-7.3
+>=virtual/dist-kernel-7.4
 {{- end }}
 
 # upstream changed version number git tagging system to add a `v` prefix that the

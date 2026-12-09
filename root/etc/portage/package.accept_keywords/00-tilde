@@ -25,9 +25,9 @@ dev-util/esbuild::pf4public ~amd64
 =sys-fs/zfs-2.4* ~amd64
 =sys-fs/zfs-kmod-2.4* ~amd64
 sys-firmware/intel-microcode ~amd64
-<sys-kernel/gentoo-kernel-7.3 ~amd64
-<sys-kernel/linux-headers-7.3 ~amd64
-<virtual/dist-kernel-7.3 ~amd64
+<sys-kernel/gentoo-kernel-7.4 ~amd64
+<sys-kernel/linux-headers-7.4 ~amd64
+<virtual/dist-kernel-7.4 ~amd64
 
 # Somewhat related to the above, pull a newer cpupower just in case it matters for these
 # hypermodern CPUs...
