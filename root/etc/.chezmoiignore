@@ -142,5 +142,12 @@ udev/rules.d/*
 !udev/rules.d/69-jds.rules
 !udev/rules.d/69-keychron-m5.rules
 !udev/rules.d/69-kinesis-adv.rules
+!udev/rules.d/30-discrete-gpu.rules
 !udev/rules.d/69-ploopy-via.rules
 !portage/patches
+!modprobe.d/
+modprobe.d/*
+{{ if eq .chezmoi.hostname "woods" }}!modprobe.d/zfs.conf{{ end }}
+!sysctl.d/
+sysctl.d/*
+{{ if eq .chezmoi.hostname "woods" }}!sysctl.d/99-crash.conf{{ end }}
