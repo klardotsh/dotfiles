@@ -1,0 +1,72 @@
+From: woods local patch <not-for-upstream>
+Subject: [PATCH v2] drm/amd/display: skip full DM resume on headless secondary GPUs
+
+dm_resume() reinitializes the entire display pipeline on every runtime
+resume: DMUB hardware resume (with its 100ms auto-load wait), DC power
+up, and a connector rescan. On a secondary GPU with no connectors
+attached, every step is wasted work, and on this hardware the path
+takes ~2.9 seconds because the PSP trusted-application load fails on
+runtime resume (LOAD_ASD 0x27 / LOAD_TA 0x2C), forcing DMUB through
+its slow fallback boot while each subsequent DC-init DMUB command
+burns its 100ms timeout.
+
+Cold boot does not have this problem: PSP loads DMUB firmware
+directly and initialization is instant. Only the runtime-resume path
+fails.
+
+Skip the DM reinitialization when no connector on the device is in
+the connected state. A userspace drm_mode_getconnector ioctl on a
+writeback connector can flip its cached status to "unknown", so
+"unknown" must NOT defeat the skip; only an actually connected
+connector forces the full resume path. Display hotplug later is
+still handled by the HPD interrupt path.
+
+v2: the v1 predicate required every connector to report exactly
+"disconnected"; a writeback connector flipped to "unknown" by a
+userspace query made the skip silently stop working after ~22 hours
+of uptime, returning the 2.9s stalls.
+
+Local workaround while an upstream fix is investigated. See
+FIREFOX_SCROLL_STUTTER.md at the top of the dotfiles tree for the full
+analysis.
+---
+ drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c | 23 +++++++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+ 
+diff --git a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+index 1111111..2222222 100644
+--- a/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
++++ b/drivers/gpu/drm/amd/display/amdgpu_dm/amdgpu_dm.c
+@@ -3787,6 +3787,29 @@ static int dm_resume(struct amdgpu_ip_block *ip_block)
+ 	int i, r, j;
+ 	struct dc_commit_streams_params commit_params = {};
+ 
++	/*
++	 * Headless secondary GPU: no connector is connected at resume time.
++	 * The DM resume below restores display state that cannot exist on
++	 * such a card, and on this hardware it costs ~2.9s of PSP failures
++	 * and DMUB timeout waits per runtime resume. Display hotplug later
++	 * still reaches DM through the HPD interrupt path. Skip the whole
++	 * path. Note: "connected" is the only status that should force the
++	 * full resume; writeback and uninitialized connectors report
++	 * "unknown" and must not defeat the skip.
++	 */
++	{
++		bool headless = true;
++
++		drm_connector_list_iter_begin(ddev, &iter);
++		drm_for_each_connector_iter(connector, &iter) {
++			if (connector->status == connector_status_connected)
++				headless = false;
++		}
++		drm_connector_list_iter_end(&iter);
++		if (headless)
++			return 0;
++	}
++
+ 	if (dm->dc->caps.ips_support) {
+ 		if (!amdgpu_in_reset(adev))
+ 			mutex_lock(&dm->dc_lock);
+--
+2.47.0
+
