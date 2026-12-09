@@ -1,0 +1,39 @@
+# Override of /usr/lib/udev/rules.d/30-discrete-gpu.rules (from switcheroo-control).
+#
+# WHY THIS EXISTS (Oct 2026 debugging session):
+#
+# The stock rule matches every amdgpu DRM uevent, including the `change` events
+# amdgpu fires on every runtime suspend/resume of the dGPU. Its helper binary
+# (/usr/libexec/switcheroo-control-check-discrete-amdgpu) calls
+# amdgpu_device_initialize() to check the device -- which powers the GPU on.
+#
+# On this machine (iGPU drives the display; headless RX 7900 GRE kept in runtime
+# PM, woken on demand for games and voxtype/Whisper), that created a feedback
+# loop:
+#
+#   dGPU runtime-suspends -> amdgpu fires udev `change` on card0 -> this rule
+#   runs the helper -> helper powers the dGPU on -> dGPU autosuspends 5s later
+#   -> another `change` -> helper again -> ...
+#
+# Each dGPU resume path on this card is slow and noisy (~3s of DMUB/PSP
+# busy-polls; the kernel logs "Wait for DMUB auto-load failed: 3" and DMCUB
+# errors on every cycle), and each cycle produced ~190ms whole-system stalls
+# (browser scrolling, audio dropouts). 40/40 captured stalls >=50ms landed
+# 1-3s after a dGPU "PSP is resuming" kernel message. Running the helper by
+# hand once was confirmed to wake the GPU immediately.
+#
+# THE FIX: run the helper only on `add` (device plug), not on `change`.
+# switcheroo-control keeps working for its real purpose (tagging the GPU at
+# plug time so it can launch apps on the dGPU). On-demand dGPU use (games,
+# voxtype) is unaffected -- those wake the GPU directly, not via this rule.
+#
+# Attribution detail (2026-10-07 upstream research): the DMUB/PSP failures on
+# every resume are a known Linux 7.2.x discrete-GPU class regression (see
+# gitlab.freedesktop.org/drm/amd work items 5802, 5899, 5891, 5942) plus a
+# possible linux-firmware 20260910 DMCUB blob regression (RH 2532947, revert
+# a9f025fe). amdgpu deliberately re-inits the display block (DC/DMUB) on every
+# runtime resume even on cards with no connectors, and fires hotplug/udev
+# 'change' after each resume "in case displays were connected while suspended"
+# (amd-gfx msg76478). The slow/broken resume is upstream's to fix; the
+# per-device "skip DMUB re-init when headless" patch does not exist yet.
+ACTION=="add", DRIVERS=="amdgpu", SUBSYSTEM=="drm", PROGRAM="/usr/libexec/switcheroo-control-check-discrete-amdgpu $env{DEVNAME}", TAG+="switcheroo-discrete-gpu"
