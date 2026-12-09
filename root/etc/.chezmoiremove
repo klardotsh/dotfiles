@@ -1,0 +1,5 @@
+{{- if eq .chezmoi.hostname "woods" -}}
+kernel/config.d/99-debug.config
+modprobe.d/netconsole.conf
+systemd/system.conf.d/watchdog.conf
+{{- end }}
