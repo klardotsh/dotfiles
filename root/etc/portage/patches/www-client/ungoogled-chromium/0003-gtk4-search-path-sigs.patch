@@ -1,0 +1,51 @@
+Fix the GTK 4 build of ui/gtk.
+
+Chromium 159 adds GTK 3 signatures for gtk_icon_theme_get_search_path and
+gtk_icon_theme_set_search_path to gtk.sigs. GTK 4 declares both functions
+with different signatures. The build then stops with two "conflicting
+types" errors. The test helper in gtk_util.cc calls the GTK 3 ABI only.
+
+Rename the two stub declarations during the gtk.sigs include when the
+headers are GTK 4. Keep the GTK 3 code path out of GTK 4 builds.
+
+--- a/ui/gtk/gtk_compat.h
++++ b/ui/gtk/gtk_compat.h
+@@ -32,7 +32,17 @@
+ #include "ui/gtk/gdk_pixbuf.sigs"
+ #include "ui/gtk/gio.sigs"
+ #include "ui/gtk/gsk.sigs"
++// GTK 4 declares these two functions with different signatures. The stub
++// definitions keep the GTK 3 ABI, which GTK 4 builds never call.
++#if GTK_MAJOR_VERSION >= 4
++#define gtk_icon_theme_get_search_path gtk_icon_theme_get_search_path_gtk3
++#define gtk_icon_theme_set_search_path gtk_icon_theme_set_search_path_gtk3
++#endif
+ #include "ui/gtk/gtk.sigs"
++#if GTK_MAJOR_VERSION >= 4
++#undef gtk_icon_theme_get_search_path
++#undef gtk_icon_theme_set_search_path
++#endif
+ }
+ 
+ #define GDK_KEY_PRESS Do_not_use_GDK_KEY_PRESS_because_it_is_not_ABI_compatible
+--- a/ui/gtk/gtk_util.cc
++++ b/ui/gtk/gtk_util.cc
+@@ -757,6 +757,10 @@
+ 
+ base::ScopedClosureRunner PrependIconThemeSearchPathForTesting(
+     const base::FilePath& path) {
++#if GTK_MAJOR_VERSION >= 4
++  // This function restores the GTK 3 icon theme search path API.
++  return base::ScopedClosureRunner();
++#else
+   if (GtkCheckVersion(4)) {
+     return base::ScopedClosureRunner();
+   }
+@@ -772,6 +776,7 @@
+         g_strfreev(search_path);
+       },
+       theme, search_path, n_elements));
++#endif
+ }
+ 
+ base::ScopedClosureRunner AddGlobalCssForTesting(const std::string& css) {
