@@ -1,10 +1,9 @@
 #!/bin/bash
 
 # Restored from the pre-chezmoi bin/weather-waybar.sh, with the fetch
-# updated for wttr.in's current format endpoint. Icons use Nerd Font
-# MDI weather glyphs so they render in the bar's Monaspace Krypton NF
-# font; clicking the module opens weathr(1), right-click toggles the
-# location format.
+# updated for wttr.in's current format endpoint. Icons use the original
+# Font Awesome weather glyphs; bar text remains sans-serif. Clicking
+# the module opens weathr(1); right-click toggles the location format.
 
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/weather-waybar"
 cache_file="$cache_dir/current"
@@ -38,46 +37,43 @@ fi
 [ -n "$condition" ] || condition="Unknown"
 condition_lc=$(printf '%s' "$condition" | tr '[:upper:]' '[:lower:]')
 
-# Material Design Icons weather glyphs, present in Monaspace Krypton NF.
+# https://fontawesome.com/icons?s=solid&c=weather
 case "$condition_lc" in
-    *thunder*rain*|*rain*thunder*)
-        icon=$'\U000F0594'
+    "clear" | "sunny")
+        icon=""
         ;;
-    *thunder*)
-        icon=$'\U000F0593'
+    "partly cloudy")
+        icon=""
         ;;
-    *snow*rain*|*sleet*)
-        icon=$'\U000F059B'
+    "cloudy")
+        icon=""
         ;;
-    *snow*|*blizzard*)
-        icon=$'\U000F059A'
+    "overcast")
+        icon=""
         ;;
-    *drizzle*|*light*rain*|*patchy*rain*)
-        icon=$'\U000F0599'
+    "mist" | "fog" | "freezing fog")
+        icon=""
         ;;
-    *pouring*|*heavy*rain*|*shower*)
-        icon=$'\U000F0598'
+    "patchy rain possible" | "patchy light drizzle" | "light drizzle" | "patchy light rain" | "light rain" | "light rain shower" | "rain")
+        icon=""
         ;;
-    *rain*)
-        icon=$'\U000F0599'
+    "moderate rain at times" | "moderate rain" | "heavy rain at times" | "heavy rain" | "moderate or heavy rain shower" | "torrential rain shower" | "rain shower")
+        icon=""
         ;;
-    *fog*|*mist*)
-        icon=$'\U000F0591'
+    "patchy snow possible" | "patchy sleet possible" | "patchy freezing drizzle possible" | "freezing drizzle" | "heavy freezing drizzle" | "light freezing rain" | "moderate or heavy freezing rain" | "light sleet" | "ice pellets" | "light sleet showers" | "moderate or heavy sleet showers")
+        icon=""
         ;;
-    *overcast*)
-        icon=$'\U000F0590'
+    "blowing snow" | "moderate or heavy sleet" | "patchy light snow" | "light snow" | "light snow showers")
+        icon=""
         ;;
-    *"partly cloudy"*|*"mostly cloudy"*)
-        icon=$'\U000F0597'
+    "blizzard" | "patchy moderate snow" | "moderate snow" | "patchy heavy snow" | "heavy snow" | "moderate or heavy snow with thunder" | "moderate or heavy snow showers")
+        icon=""
         ;;
-    *cloud*)
-        icon=$'\U000F0590'
-        ;;
-    *clear*|*sunny*)
-        icon=$'\U000F059C'
+    "thundery outbreaks possible" | "patchy light rain with thunder" | "moderate or heavy rain with thunder" | "patchy light snow with thunder")
+        icon=""
         ;;
     *)
-        icon=$'\U000F0590'
+        icon=""
         ;;
 esac
 
