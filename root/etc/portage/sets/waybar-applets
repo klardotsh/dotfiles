@@ -3,7 +3,9 @@
 # - volume/mute/MPRIS popups come from swayosd
 # - Wi-Fi icon opens impala
 # - battery moves to the upowerwaytray tray icon
+# - weather icon opens weathr
 media-sound/pwvucontrol
 gui-apps/swayosd
 net-wireless/impala
 sys-power/upowerwaytray
+app-misc/weathr
