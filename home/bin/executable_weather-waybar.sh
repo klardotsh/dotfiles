@@ -37,43 +37,43 @@ fi
 [ -n "$condition" ] || condition="Unknown"
 condition_lc=$(printf '%s' "$condition" | tr '[:upper:]' '[:lower:]')
 
-# https://fontawesome.com/icons?s=solid&c=weather
+# These are the Symbols Nerd Font mappings of the old Font Awesome/Weather
+# glyphs. The FA6 package renamed or removed some of the original FA5
+# codepoints (notably U+F744), so use the symbols-only font that actually
+# covers them.
 case "$condition_lc" in
     "clear" | "sunny")
-        icon=""
+        icon=$'\uf185' # fa-sun
         ;;
     "partly cloudy")
-        icon=""
+        icon=$'\ueef0' # fa-cloud-sun
         ;;
-    "cloudy")
-        icon=""
-        ;;
-    "overcast")
-        icon=""
+    "cloudy" | "overcast")
+        icon=$'\uf0c2' # fa-cloud
         ;;
     "mist" | "fog" | "freezing fog")
-        icon=""
+        icon=$'\uef29' # fa-smog
         ;;
     "patchy rain possible" | "patchy light drizzle" | "light drizzle" | "patchy light rain" | "light rain" | "light rain shower" | "rain")
-        icon=""
+        icon=$'\uef1c' # fa-cloud-rain
         ;;
     "moderate rain at times" | "moderate rain" | "heavy rain at times" | "heavy rain" | "moderate or heavy rain shower" | "torrential rain shower" | "rain shower")
-        icon=""
+        icon=$'\uef1d' # fa-cloud-showers-heavy
         ;;
     "patchy snow possible" | "patchy sleet possible" | "patchy freezing drizzle possible" | "freezing drizzle" | "heavy freezing drizzle" | "light freezing rain" | "moderate or heavy freezing rain" | "light sleet" | "ice pellets" | "light sleet showers" | "moderate or heavy sleet showers")
-        icon=""
+        icon=$'\ue3ad' # weather-sleet
         ;;
     "blowing snow" | "moderate or heavy sleet" | "patchy light snow" | "light snow" | "light snow showers")
-        icon=""
+        icon=$'\uf2dc' # fa-snowflake
         ;;
     "blizzard" | "patchy moderate snow" | "moderate snow" | "patchy heavy snow" | "heavy snow" | "moderate or heavy snow with thunder" | "moderate or heavy snow showers")
-        icon=""
+        icon=$'\uf2dc' # fa-snowflake
         ;;
     "thundery outbreaks possible" | "patchy light rain with thunder" | "moderate or heavy rain with thunder" | "patchy light snow with thunder")
-        icon=""
+        icon=$'\uef2c' # fa-cloud-bolt
         ;;
     *)
-        icon=""
+        icon=$'\uf06a' # fa-exclamation-circle
         ;;
 esac
 
