@@ -213,6 +213,7 @@ layout {
 //spawn-at-startup "wlsunset -l 47.7985 -L -122.4980" // Kingston, WA (daemon)
 
 // One-shot session setup.
+// TODO: Determine if this is still necessary now that the session is all-systemd.
 spawn-at-startup "dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY"
 spawn-at-startup "import-gsettings gtk-theme:gtk-theme-name icon-theme:gtk-icon-theme-name cursor-theme:gtk-cursor-theme-name"
 
@@ -245,11 +246,6 @@ environment {
 
 	_JAVA_AWT_WM_NONREPARENTING "1"
 }
-
-spawn-at-startup "dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY"
-// ^ TODO: Determine if still necessary now that I'm all-systemd
-
-spawn-at-startup "import-gsettings gtk-theme:gtk-theme-name icon-theme:gtk-icon-theme-name cursor-theme:gtk-cursor-theme-name"
 
 // Uncomment this line to ask the clients to omit their client-side decorations if possible.
 // If the client will specifically ask for CSD, the request will be honored.
