@@ -4,9 +4,20 @@
 * {
     border: none;
     border-radius: 0;
-    font-family: sans-serif, "Symbols Nerd Font", "Font Awesome 6 Free Solid";
+    font-family: sans-serif;
     font-size: 14pt;
     min-height: 0;
+}
+
+/* Keep Nerd Font/FA glyphs scoped to modules that need them. Do not put
+ * these in the global font-family: they have broken metrics for prose and
+ * digits, which distorts the clock and makes characters collide. */
+#workspaces button,
+#custom-weather,
+#custom-volume,
+#custom-network,
+#custom-voxtype {
+    font-family: "IBM Plex Sans", "Symbols Nerd Font", "Font Awesome 6 Free Solid", sans-serif;
 }
 
 window#waybar {
