@@ -80,6 +80,7 @@ portage/package.env/*
 !portage/package.env/zig-search-prefix
 portage/package.mask/*
 !portage/package.mask/00-broken
+!portage/package.mask/00-notwant
 !portage/package.mask/01-antibin
 !portage/package.mask/02-csvlens
 portage/package.use/*
