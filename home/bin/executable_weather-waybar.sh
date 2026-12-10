@@ -1,8 +1,10 @@
 #!/bin/bash
 
 # Restored from the pre-chezmoi bin/weather-waybar.sh, with the fetch
-# updated for wttr.in's current format endpoint. Clicking the module
-# opens weathr(1); right-click toggles the location format.
+# updated for wttr.in's current format endpoint. Icons use Nerd Font
+# MDI weather glyphs so they render in the bar's Monaspace Krypton NF
+# font; clicking the module opens weathr(1), right-click toggles the
+# location format.
 
 cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/weather-waybar"
 cache_file="$cache_dir/current"
@@ -36,42 +38,46 @@ fi
 [ -n "$condition" ] || condition="Unknown"
 condition_lc=$(printf '%s' "$condition" | tr '[:upper:]' '[:lower:]')
 
+# Material Design Icons weather glyphs, present in Monaspace Krypton NF.
 case "$condition_lc" in
+    *thunder*rain*|*rain*thunder*)
+        icon=$'\U000F0594'
+        ;;
     *thunder*)
-        icon=""
+        icon=$'\U000F0593'
         ;;
-    *blizzard*|*"heavy snow"*)
-        icon=""
+    *snow*rain*|*sleet*)
+        icon=$'\U000F059B'
         ;;
-    *"light snow"*|*sleet*|*"freezing drizzle"*)
-        icon=""
+    *snow*|*blizzard*)
+        icon=$'\U000F059A'
         ;;
-    *snow*)
-        icon=""
+    *drizzle*|*light*rain*|*patchy*rain*)
+        icon=$'\U000F0599'
         ;;
-    *"light rain"*|*drizzle*|*"patchy rain"*)
-        icon=""
+    *pouring*|*heavy*rain*|*shower*)
+        icon=$'\U000F0598'
         ;;
-    *rain*|*shower*)
-        icon=""
+    *rain*)
+        icon=$'\U000F0599'
         ;;
     *fog*|*mist*)
-        icon=""
+        icon=$'\U000F0591'
         ;;
     *overcast*)
-        icon=""
+        icon=$'\U000F0590'
         ;;
     *"partly cloudy"*|*"mostly cloudy"*)
-        icon=""
+        icon=$'\U000F0597'
         ;;
     *cloud*)
-        icon=""
+        icon=$'\U000F0590'
         ;;
     *clear*|*sunny*)
-        icon=""
+        icon=$'\U000F059C'
         ;;
     *)
-        icon=""
+        icon=$'\U000F0590'
         ;;
 esac
 
