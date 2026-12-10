@@ -9,4 +9,5 @@
 */* PYTHON_TARGETS: python3_13
 
 # Hunspell was the driving force here but other apps might use it too
-*/* L10N: en en-US en_US
+# L10N is non-incremental; portage clears all l10n_* before applying this list.
+*/* L10N: en en-US
