@@ -1,0 +1,27 @@
+Add a headers target to the system-zstd GN replacement.
+
+Chromium 159 adds a zstd dependency to the caspian binary size viewer. Its
+caspian-lib target depends on //third_party/zstd:headers. The bundled
+third_party/zstd/BUILD.gn defines that target, but build/linux/unbundle/zstd.gn,
+which replaces the bundled file when USE=system-zstd is active, defines only
+zstd_headers, compress, and decompress. GN then aborts src_configure with:
+
+  ERROR Unresolved dependencies.
+  //tools/binary_size/libsupersize/viewer/caspian:caspian-lib
+    needs //third_party/zstd:headers
+
+Alias the missing label to the existing system header shim.
+
+--- a/build/linux/unbundle/zstd.gn
++++ b/build/linux/unbundle/zstd.gn
+@@ -17,6 +17,10 @@
+   ]
+ }
+ 
++group("headers") {
++  public_deps = [ ":zstd_headers" ]
++}
++
+ source_set("compress") {
+   public_configs = [ ":system_zstd" ]
+   public_deps = [ ":zstd_headers" ]
