@@ -1,0 +1,16 @@
+[Unit]
+Description=swww wallpaper daemon
+Documentation=https://github.com/LGFae/swww
+ConditionPathExists=/usr/bin/swww-daemon
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/swww-daemon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,19 @@
+[Unit]
+Description=UPower battery tray icon
+Documentation=https://codeberg.org/klardotsh/upowerwaytray
+ConditionPathExists=/usr/bin/upowerwaytray
+ConditionPathExistsGlob=/sys/class/power_supply/BAT*
+PartOf=graphical-session.target
+After=graphical-session.target waybar.service
+Requisite=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=20
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/upowerwaytray
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

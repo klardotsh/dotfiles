@@ -205,20 +205,16 @@ layout {
     }
 }
 
-// Add lines like this to spawn processes at startup.
+// Add lines here only for one-shot session setup. Long-running daemons
+// belong in systemd user units.
 // Note that running niri as a session supports xdg-desktop-autostart,
 // which may be more convenient to use.
 
-//spawn-at-startup "wlsunset -l 47.7985 -L -122.4980" // Kingston, WA
-spawn-at-startup "swww-daemon"
+//spawn-at-startup "wlsunset -l 47.7985 -L -122.4980" // Kingston, WA (daemon)
 
-// Clipboard history. cliphist needs one watcher per content type.
-spawn-sh-at-startup "wl-paste --type text --watch cliphist store"
-spawn-sh-at-startup "wl-paste --type image --watch cliphist store"
-
-// Battery tray icon (klardotsh overlay sys-power/upowerwaytray). Hosts without a
-// battery skip it, so this stays in the shared config.
-spawn-sh-at-startup "if command -v upowerwaytray >/dev/null && ls /sys/class/power_supply/BAT* >/dev/null 2>&1; then for i in 1 2 3 4 5 6 7 8 9 10; do upowerwaytray && exit 0; sleep 2; done; fi"
+// One-shot session setup.
+spawn-at-startup "dbus-update-activation-environment DISPLAY WAYLAND_DISPLAY"
+spawn-at-startup "import-gsettings gtk-theme:gtk-theme-name icon-theme:gtk-icon-theme-name cursor-theme:gtk-cursor-theme-name"
 
 cursor {
 	// https://www.pling.com/p/1932768

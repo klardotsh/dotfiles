@@ -1,0 +1,17 @@
+[Unit]
+Description=Clipboard history watcher (text)
+Documentation=https://github.com/sentriz/cliphist
+ConditionPathExists=/usr/bin/cliphist
+ConditionPathExists=/usr/bin/wl-paste
+PartOf=graphical-session.target
+After=graphical-session.target
+Requisite=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/wl-paste --type text --watch /usr/bin/cliphist store
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target
