@@ -1,0 +1,23 @@
+Keep the Rust OpenH264 crate in the source tree.
+
+Chromium 159 enables media_use_rust_openh264 on Linux for proprietary codecs.
+//media then depends on //third_party/openh264rs. The ebuild has no keeplibs
+entry for this crate, so remove_bundled_libraries.py deletes its sources. GN
+still generates the cxx bridge rule, and ninja fails on the missing
+cxx_api.rs. The ebuild exposes no option for extra keeplibs entries, so add
+the crate to the keep list in the script.
+
+--- a/build/linux/unbundle/remove_bundled_libraries.py
++++ b/build/linux/unbundle/remove_bundled_libraries.py
+@@ -34,6 +34,11 @@
+     parser.add_option('--do-remove', action='store_true')
+ 
+     options, args = parser.parse_args(argv)
++
++    # Keep the in-tree Rust OpenH264 port. It has no system replacement, and
++    # Linux builds enable it even when system-openh264 is active.
++    if os.path.isdir(os.path.join(source_tree_root, 'third_party', 'openh264rs')):
++        args.append('third_party/openh264rs')
+ 
+     exclusion_used = {}
+     for exclusion in args:
