@@ -83,8 +83,9 @@
 	"custom/slopstat": {
 		"format": "🤖 {}",
 		"interval": 60,
-		"exec": "slopstat oneline --waybar",
+		"exec": "slopstat bar --waybar",
 		"return-type": "json",
+		"tooltip": true,
 		"on-click": "/home/j/bin/slopstat-notify"
 	},
 	"custom/voxtype": {
