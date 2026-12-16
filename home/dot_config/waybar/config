@@ -5,6 +5,9 @@
 	"layer": "bottom", // mostly prevents covering fullscreen windows
     "position": "top",
     "height": 30,
+    // Match the niri window edge: gaps 16 + side struts 12 - focus-ring 4.
+    "margin-left": 24,
+    "margin-right": 24,
     "modules-left": ["niri/workspaces"],
 	"modules-center": ["niri/window"],
 	"modules-right": [

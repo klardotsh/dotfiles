@@ -246,6 +246,24 @@ layout {
 EOF
 
 if [ -f "$config_dir/fnott/fnott.base.ini" ]; then
+	fnott_scale=1.25
+	if command -v niri >/dev/null 2>&1; then
+		scale=$(niri msg --json focused-output 2>/dev/null | awk '
+			match($0, /"scale":[0-9.]+/) {
+				print substr($0, RSTART + 8, RLENGTH - 8)
+				exit
+			}
+		')
+		case "$scale" in
+			''|*[!0-9.]*) ;;
+			*) fnott_scale=$scale ;;
+		esac
+	fi
+	# Match niri's visible window border: gaps 16 + side struts 12 - focus ring
+	# 4 horizontally, and gaps 16 - focus ring 4 vertically. Fnott edge margins
+	# are physical pixels, so scale them from the focused output.
+	fnott_margin_h=$(awk -v scale="$fnott_scale" 'BEGIN { printf "%.0f", 24 * scale }')
+	fnott_margin_v=$(awk -v scale="$fnott_scale" 'BEGIN { printf "%.0f", 12 * scale }')
 	{
 		cat "$config_dir/fnott/fnott.base.ini"
 		cat <<EOF
@@ -258,6 +276,8 @@ title-color=$(rgba_color "$fg")
 summary-color=$(rgba_color "$fg")
 body-color=$(rgba_color "$fg")
 progress-color=$(rgba_color "$accent")
+edge-margin-horizontal=$fnott_margin_h
+edge-margin-vertical=$fnott_margin_v
 
 [critical]
 border-color=$(rgba_color "$danger")
