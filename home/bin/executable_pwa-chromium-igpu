@@ -1,0 +1,35 @@
+#!/usr/bin/env sh
+# Launch an ungoogled-chromium "PWA" (app window) on the iGPU.
+# Usage: pwa-chromium-igpu PROFILE URL [CHROMIUM_ARGS...]
+
+CHROMIUM="$(which ungoogled-chromium 2>/dev/null)"
+CHROMIUM="${CHROMIUM:-chromium}"
+
+PROFILE="$1"
+URL="$2"
+shift 2
+
+# Target the render node of the GPU that drives the connected display. On hybrid
+# systems this is the iGPU, so the dGPU stays in runtime suspend.
+RENDER_NODE=""
+for status in /sys/class/drm/card*-*/status; do
+	[ "$(cat "$status")" = "connected" ] || continue
+	card="${status#/sys/class/drm/}"
+	card="${card%%-*}"
+	pci="$(basename "$(readlink -f "/sys/class/drm/${card}/device")")"
+	candidate="/dev/dri/by-path/pci-${pci}-render"
+	[ -e "${candidate}" ] || continue
+	RENDER_NODE="$(readlink -f "${candidate}")"
+	break
+done
+if [ -n "${RENDER_NODE}" ]; then
+	set -- --render-node-override="${RENDER_NODE}" "$@"
+fi
+
+exec "${CHROMIUM}" \
+	--app="${URL}" \
+	--user-data-dir="/home/j/.config/chromium-pwa/${PROFILE}" \
+	--ozone-platform-hint=auto \
+	--enable-features=TouchpadOverscrollHistoryNavigation \
+	--process-per-site \
+	"$@"

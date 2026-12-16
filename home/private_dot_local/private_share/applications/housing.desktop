@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Housing (Discretionary Review)
+Categories=Game;
+Icon=/home/j/.local/share/icons/pwa/housing.png
+Exec=/home/j/bin/pwa-chromium-igpu housing https://housing.over.pizza/
+Keywords=housing;game;pwa;
+NoDisplay=false
+TryExec=/home/j/bin/pwa-chromium-igpu
+Type=Application

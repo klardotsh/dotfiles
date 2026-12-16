@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Data Centre Slumlord
+Categories=Game;
+Icon=/home/j/.local/share/icons/pwa/data-centre-slumlord.png
+Exec=/home/j/bin/pwa-chromium-igpu data-centre-slumlord https://binary-mirror.itch.io/data-centre-slumlord
+Keywords=data centre;slumlord;game;pwa;
+NoDisplay=false
+TryExec=/home/j/bin/pwa-chromium-igpu
+Type=Application

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Escape the Rat Race
+Categories=Game;
+Icon=/home/j/.local/share/icons/pwa/escape-the-rat-race.png
+Exec=/home/j/bin/pwa-chromium-igpu escape-the-rat-race https://abeyk.com/escape-the-rat-race/
+Keywords=rat race;game;pwa;
+NoDisplay=false
+TryExec=/home/j/bin/pwa-chromium-igpu
+Type=Application
