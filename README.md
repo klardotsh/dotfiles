@@ -8,8 +8,8 @@ device-specific configs in a more sane manner, but for now, here ya go.
 In general, everything is standardized across all machines. There are very
 rarely exceptions, and those exceptions tend to be handled with either
 something along the lines of `include <hostname>.conf`, or by an outright
-duplicate config file. Everything runs sway, swaybar + i3status-rust, Mako,
-foot, fuzzel, Firefox ESR, Neovim, and Pipewire. 
+duplicate config file. Everything runs niri, waybar, Mako, foot, fuzzel,
+Firefox ESR, Neovim, and Pipewire.
 
 ## One-liner to set "most" of this up
 
