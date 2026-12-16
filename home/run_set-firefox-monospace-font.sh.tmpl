@@ -1,0 +1,33 @@
+#!/bin/sh
+# Keep Firefox's monospace font pref in sync with .chezmoidata.toml.
+#
+# Firefox mis-renders italic text from multi-face TTC fonts when the CSS
+# generic `monospace` family goes through fontconfig's generic alias. Give
+# Firefox the fontconfig `ui-monospace` alias through its pref instead.
+set -eu
+
+pref_line='user_pref("font.name.monospace.x-western", "ui-monospace");'
+start_marker='// chezmoi:start firefox-monospace-font'
+end_marker='// chezmoi:end firefox-monospace-font'
+
+for browser_dir in "$HOME/.mozilla/firefox" "$HOME/.librewolf"; do
+	[ -d "$browser_dir" ] || continue
+	for profile in "$browser_dir"/*/; do
+		[ -f "${profile}prefs.js" ] || continue
+		user_js="${profile}user.js"
+		tmp_file="$(mktemp "${user_js}.XXXXXX")"
+		if [ -f "$user_js" ]; then
+			awk -v start="$start_marker" -v end="$end_marker" '
+				$0 == start { skip = 1; next }
+				skip && $0 == end { skip = 0; next }
+				!skip { print }
+			' "$user_js" > "$tmp_file"
+		fi
+		{
+			printf '%s\n' "$start_marker"
+			printf '%s\n' "$pref_line"
+			printf '%s\n' "$end_marker"
+		} >> "$tmp_file"
+		mv "$tmp_file" "$user_js"
+	done
+done

@@ -1,4 +1,4 @@
-theme = light:Gruvbox Light Hard,dark:Gruvbox Dark Hard
+theme = light:{{ .theme.light }},dark:{{ .theme.dark }}
 #theme = light:Dawnfox,dark:Terafox
 #theme = light:Selenized Light,dark:Selenized Black
 #theme = light:Tomorrow,dark:Tomorrow Night Burns
@@ -32,23 +32,23 @@ cursor-style = block
 #font-family = Fira Code
 #font-family = Maple Mono
 #font-family = PragmataPro Liga
-font-family = Iosevka Term
+font-family = {{ .font.monospace_terminal }}
 #font-family = Twitter Color Emoji
 #font-family = FSD Emoji
 #font-family = Lyth Mono Term
 #font-family = Myna
 font-size = 15
 
-# We always want these.
-font-feature = +calt,+liga
+# Font features come from .chezmoidata.toml in the dotfiles source repo (monospace_features).
+font-feature = {{ .font.monospace_features }}
 
-# Individual font overrides could go below. For example, for Maple Mono, we'd
-# want (to match my old Wezterm config):
+# Reference feature sets for fonts I may switch to:
+# Maple Mono (to match my old Wezterm config):
 #font-feature = +dlig,+cv01,+cv35,+ss02,+ss03,+ss04,+ss05,-ss06,+ss01
 
 # Iosevka
 # ss08: PragmataPro style. ss14: JetBrains Mono style. ss15: IBM Plex Mono style.
-font-feature = +dlig,+ss08,VSAH=3,VLAA=1,VLAC=1,VLAD=1
+#font-feature = +dlig,+ss08,VSAH=3,VLAA=1,VLAC=1,VLAD=1
 
 # Lilex
 #font-feature = +dlig,+zero,+cv14,+cv13,+cv06,+cv15,+cv11,+cv08

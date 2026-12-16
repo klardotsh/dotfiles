@@ -1,0 +1,30 @@
+# Theme and font choices for this workstation.
+#
+# This file is the single source of truth for the fonts and colorscheme that
+# the templated configs use. Change a value here, then run `make user-apply`
+# (or `chezmoi apply`) to regenerate every target file.
+#
+# Files that derive from this data:
+#   - ~/.config/fontconfig/fonts.conf  (font families + Firefox workaround)
+#   - ~/.config/ghostty/config         (font family, features, theme)
+#   - ~/.config/waybar/style.css       (sans font family)
+#   - Firefox/LibreWolf user.js        (via run_set-firefox-monospace-font, uses the ui-monospace alias, every apply)
+
+[font]
+# fontconfig family name for the monospace generic and its aliases
+# (ui-monospace, Menlo).
+monospace = "Iosevka"
+# Explicit monospace family for apps that bypass fontconfig generics
+# (Ghostty).
+monospace_terminal = "Iosevka Term"
+# OpenType features for Ghostty when using the monospace font.
+monospace_features = "+calt,+liga,+dlig,+ss08,VSAH=3,VLAA=1,VLAC=1,VLAD=1"
+# fontconfig family names for the other generics.
+serif = "IBM Plex Serif"
+sans = "IBM Plex Sans"
+emoji = "Twitter Color Emoji"
+
+[theme]
+# Ghostty theme names for light mode and dark mode.
+light = "Gruvbox Light Hard"
+dark = "Gruvbox Dark Hard"

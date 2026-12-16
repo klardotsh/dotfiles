@@ -6,8 +6,8 @@
 		<test qual="any" name="family">
 			<string>ui-monospace</string>
 		</test>
-		<edit name="family" mode="assign" binding="same">
-			<string>monospace</string>
+		<edit name="family" mode="assign" binding="strong">
+			<string>{{ .font.monospace }}</string>
 		</edit>
 	</match>
 
@@ -15,14 +15,14 @@
 		<test qual="any" name="family">
 			<string>Menlo</string>
 		</test>
-		<edit name="family" mode="assign" binding="same">
-			<string>monospace</string>
+		<edit name="family" mode="assign" binding="strong">
+			<string>{{ .font.monospace }}</string>
 		</edit>
 	</match>
 
     <match target="scan">
         <test name="family">
-            <string>Twitter Color Emoji</string>
+            <string>{{ .font.emoji }}</string>
         </test>
         <edit mode="assign" name="scalable">
             <bool>true</bool>
@@ -50,11 +50,11 @@
             <string>serif</string>
         </test>
         <edit mode="prepend_first" name="family">
-            <string>IBM Plex Serif</string>
+            <string>{{ .font.serif }}</string>
         </edit>
         <!-- Followed by Twitter Color Emoji -->
         <edit mode="prepend_first" name="family">
-            <string>Twitter Color Emoji</string>
+            <string>{{ .font.emoji }}</string>
         </edit>
 	</match>
 
@@ -64,10 +64,10 @@
             <string>sans-serif</string>
         </test>
         <edit mode="prepend_first" name="family">
-            <string>IBM Plex Sans</string>
+            <string>{{ .font.sans }}</string>
         </edit>
         <edit mode="prepend_first" name="family">
-            <string>Twitter Color Emoji</string>
+            <string>{{ .font.emoji }}</string>
         </edit>
 	</match>
 
@@ -76,11 +76,11 @@
         <test name="family" qual="any">
             <string>monospace</string>
         </test>
-        <edit mode="prepend_first" name="family">
-			<string>Iosevka</string>
+        <edit mode="assign" name="family" binding="strong">
+			<string>{{ .font.monospace }}</string>
         </edit>
-        <edit mode="prepend_first" name="family">
-            <string>Twitter Color Emoji</string>
+        <edit mode="append" name="family" binding="weak">
+            <string>{{ .font.emoji }}</string>
         </edit>
 	</match>
 
@@ -218,14 +218,14 @@
     <alias binding="strong">
         <family>emoji</family>
         <default>
-            <family>Twitter Color Emoji</family>
+            <family>{{ .font.emoji }}</family>
         </default>
     </alias>
     <!-- Alias requests for the other emoji fonts -->
     <alias binding="strong">
         <family>Apple Color Emoji</family>
         <prefer>
-            <family>Twitter Color Emoji</family>
+            <family>{{ .font.emoji }}</family>
         </prefer>
         <default>
             <family>sans-serif</family>
@@ -234,7 +234,7 @@
     <alias binding="strong">
         <family>Segoe UI Emoji</family>
         <prefer>
-            <family>Twitter Color Emoji</family>
+            <family>{{ .font.emoji }}</family>
         </prefer>
         <default>
             <family>sans-serif</family>
@@ -243,7 +243,7 @@
     <alias binding="strong">
         <family>Emoji One Color</family>
         <prefer>
-            <family>Twitter Color Emoji</family>
+            <family>{{ .font.emoji }}</family>
         </prefer>
         <default>
             <family>sans-serif</family>
