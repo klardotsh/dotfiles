@@ -1,4 +1,4 @@
-# fnott configuration, styled to match the previous mako setup.
+# fnott base configuration. theme-render appends colors and writes fnott.ini.
 # Unlike mako, fnott has no default height cap, so the full usage table fits.
 
 anchor=top-right
@@ -19,25 +19,15 @@ padding-horizontal=14
 border-size=2
 border-radius=5
 
-background=282a36ff
-border-color=44475aff
-
 # Hide the app name; mako showed only the summary and body.
 title-format=
 summary-format=<b>%s</b>
 body-format=%b
 
-title-font=sans-serif:size=14
-summary-font=sans-serif:size=14
-body-font=sans-serif:size=14
-
-title-color=ffffffff
-summary-color=ffffffff
-body-color=ffffffff
+title-font={{ .font.sans }}:size=14
+summary-font={{ .font.sans }}:size=14
+body-font={{ .font.sans }}:size=14
 
 # Match mako: 10 second default. The slopstat script sets 30 seconds itself.
 default-timeout=10
 max-timeout=0
-
-[critical]
-border-color=ff5555ff
