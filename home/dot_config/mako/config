@@ -1,3 +1,4 @@
+include=~/.config/mako/colors.conf
 font=sans-serif 14
 markup=1
 max-visible=5
@@ -13,15 +14,6 @@ border-radius=5
 
 width=350
 margin=10,10,10
-
-# somewhat based on
-# https://github.com/dracula/mako/blob/d9131d945b2c1adbc901fefda22f2f9536f687e2/config
-
-background-color=#282a36
-border-color=#44475a
-
-[urgency=high]
-border-color=#ff5555
 
 [grouped]
 format=<b>%s</b>\n%b

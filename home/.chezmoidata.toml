@@ -2,13 +2,16 @@
 #
 # This file is the single source of truth for the fonts and colorscheme that
 # the templated configs use. Change a value here, then run `make user-apply`
-# (or `chezmoi apply`) to regenerate every target file.
+# (or `chezmoi apply` after `make themes-sync`) to regenerate every target
+# file.
 #
 # Files that derive from this data:
 #   - ~/.config/fontconfig/fonts.conf  (font families + Firefox workaround)
 #   - ~/.config/ghostty/config         (font family, features, theme)
 #   - ~/.config/waybar/style.css       (sans font family)
+#   - ~/.config/fuzzel/fuzzel.ini      (sans font family)
 #   - Firefox/LibreWolf user.js        (via run_set-firefox-monospace-font, uses the ui-monospace alias, every apply)
+#   - Generated colors (theme-render): waybar, fuzzel, mako, zathura, niri, fnott
 
 [font]
 # fontconfig family name for the monospace generic and its aliases
@@ -25,6 +28,16 @@ sans = "IBM Plex Sans"
 emoji = "Twitter Color Emoji"
 
 [theme]
-# Ghostty theme names for light mode and dark mode.
+# Ghostty theme names for light mode and dark mode. These files come from the
+# iTerm2-Color-Schemes checkout at ~/.cache/ghostty-themes (make themes-sync;
+# ~/.config/ghostty/themes is a symlink to it).
 light = "Gruvbox Light Hard"
 dark = "Gruvbox Dark Hard"
+
+# Optional per-theme role overrides. Each value is a palette index (0-15) or
+# a literal "#rrggbb" color. Roles: bg, fg, accent, accent-bright, ok,
+# ok-bright, warn, warn-bright, danger, danger-bright, info, info-bright,
+# special, special-bright, muted, selection-bg, selection-fg.
+# [theme.overrides."Gruvbox Dark Hard"]
+# accent = 12
+[theme.overrides]

@@ -4,10 +4,12 @@ CHEZMOI ?= chezmoi
 SOURCE_DIR = $$(pwd)
 ROOT_SOURCE_DIR = $$(pwd)/root/etc
 ROOT_CONFIG = $$(pwd)/root/.chezmoi.root.toml
+THEMES_DIR = $(HOME)/.cache/ghostty-themes
+THEMES_REPO = https://github.com/mbadolato/iTerm2-Color-Schemes.git
 
 .PHONY: bootstrap user-init user-status user-diff user-dry-run user-apply \
 	user-add user-postapply systemd-user system-status system-diff system-dry-run \
-	system-apply system-add lint
+	system-apply system-add themes-sync lint
 
 LINT_SCRIPT = home/bin/executable_tmux.sh
 # ASCII 35 is '#'. A literal '#' in a make variable starts a comment.
@@ -41,7 +43,16 @@ user-diff:
 user-dry-run:
 	$(CHEZMOI) --source "$(SOURCE_DIR)" apply --dry-run --verbose --no-pager
 
-user-apply: user-dry-run
+themes-sync:
+	@if test -d "$(THEMES_DIR)/.git"; then \
+		git -C "$(THEMES_DIR)" fetch --depth 1 --no-tags origin && \
+		git -C "$(THEMES_DIR)" reset --hard FETCH_HEAD >/dev/null; \
+	else \
+		git clone --depth 1 --filter=blob:none --sparse "$(THEMES_REPO)" "$(THEMES_DIR)" && \
+		git -C "$(THEMES_DIR)" sparse-checkout set ghostty; \
+	fi
+
+user-apply: themes-sync user-dry-run
 	@printf 'Apply user changes? [y/N] '; read -r answer; \
 	case "$$answer" in [yY]|[yY][eE][sS]) ;; *) printf '%s\n' 'Aborted.' >&2; exit 1 ;; esac
 	$(CHEZMOI) --source "$(SOURCE_DIR)" apply

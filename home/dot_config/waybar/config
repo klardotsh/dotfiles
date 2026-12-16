@@ -1,6 +1,7 @@
 // lots taken from
 // https://github.com/lokesh-krishna/dotfiles/blob/15e0d3734ba29a11efcecb6b8d6ca8e917c9d28e/tokyo-night/config/waybar/config
 {
+	"reload_style_on_change": true,
 	"layer": "bottom", // mostly prevents covering fullscreen windows
     "position": "top",
     "height": 30,

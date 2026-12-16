@@ -1,5 +1,4 @@
-@define-color bg-dark #191726;
-@define-color fg-dark #eae8ff;
+@import "colors.css";
 
 * {
     border: none;
@@ -22,29 +21,29 @@
 
 window#waybar {
     background: transparent;
-    color: @fg-dark;
+    color: @fg;
 }
 
 #workspaces {
-	background-color: @bg-dark;
+	background-color: @bg;
 	margin: 0.25em;
 	margin-left: 0.5em;
 	border-radius: 0.25em;
 }
 #workspaces button {
     padding: 0.25em 0.5em;
-    color: #c0caf5;
+    color: @fg;
 }
 
 #workspaces button.focused {
-    color: @bg-dark;
-    background-color: #7aa2f7;
+    color: @bg;
+    background-color: @accent-bright;
     border-radius: 0.25em;
 }
 
 #workspaces button:hover {
-	background-color: #7dcfff;
-	color: @bg-dark;
+	background-color: @info-bright;
+	color: @bg;
 	border-radius: 0.25em;
 }
 
@@ -58,18 +57,18 @@ window#waybar {
 #memory,
 #window,
 #tray {
-	background-color: @bg-dark;
+	background-color: @bg;
 	padding: 0.25em 0.5em;
 	margin: 0.25em 0;
 }
 
 #custom-date {
-	color: #7dcfff;
+	color: @info-bright;
 }
 
 #custom-power {
-	color: @bg-dark;
-	background-color: #db4b4b;
+	color: @bg;
+	background-color: @danger;
 	border-radius: 0.25em;
 	margin-right: 0.5em;
 	margin-top: 0.25em;
@@ -79,61 +78,61 @@ window#waybar {
 }
 
 #clock {
-    color: #b48ead;
+    color: @special;
     border-radius: 0 0.25em 0.25em 0;
     margin-right: 0.5em;
 }
 
 #custom-volume {
-	color: #e0af68;
+	color: @warn;
 }
 
 #custom-volume.full {
-	color: #9ece6a;
+	color: @ok-bright;
 }
 
 #custom-volume.attenuated {
-	color: #e0af68;
+	color: @warn;
 }
 
 #custom-volume.muted {
-	color: #6272a4;
+	color: @muted;
 }
 
 #custom-volume.overamplified {
-	color: #f7768e;
+	color: @danger-bright;
 }
 
 #custom-network {
-	color: #7dcfff;
+	color: @info-bright;
 	border-radius: 0.25em 0px 0px 0.25em;
 }
 
 #custom-network.ethernet {
-	color: #9ece6a;
+	color: @ok-bright;
 }
 
 #custom-network.disconnected {
-	color: #f7768e;
+	color: @danger-bright;
 }
 
 #custom-voxtype.recording {
-	color: #ff5555;
-	background-color: red;
+	color: @bg;
+	background-color: @danger;
 	animation: pulse 1s ease-in-out infinite;
 }
 
 #custom-voxtype.transcribing {
-	color: #f1fa8c;
-	background-color: yellow;
+	color: @bg;
+	background-color: @warn;
 }
 
 #custom-voxtype.idle {
-	color: #50fa7b;
+	color: @ok-bright;
 }
 
 #custom-voxtype.stopped {
-	color: #6272a4;
+	color: @muted;
 }
 
 /*
