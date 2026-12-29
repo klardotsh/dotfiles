@@ -70,6 +70,10 @@ filter_filler_words = true
 "vox type" = "voxtype"
 "oh marky" = "Omarchy"
 
+[tray]
+# The Waybar module replaces the native system tray icon.
+enabled = false
+
 [status]
 # Status display icons for Waybar/tray integrations
 #
