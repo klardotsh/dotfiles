@@ -1,0 +1,145 @@
+#!/bin/sh
+# Fuzzel picker for niri workspaces.
+#
+# Focus, move-column, and move-window modes share the same workspace list.
+
+set -u
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$script_dir/niri-picker-lib.sh"
+
+usage() {
+	printf 'usage: %s [--move-column|--move-window]\n' "$0"
+}
+
+mode=focus
+for arg in "$@"; do
+	case "$arg" in
+		--move-column)
+			[ "$mode" = focus ] || {
+				usage >&2
+				exit 2
+			}
+			mode=move-column
+			;;
+		--move-window)
+			[ "$mode" = focus ] || {
+				usage >&2
+				exit 2
+			}
+			mode=move-window
+			;;
+		-h|--help)
+			usage
+			exit 0
+			;;
+		*)
+			usage >&2
+			exit 2
+			;;
+	esac
+done
+
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/niri-workspace-picker.XXXXXX") || exit 1
+trap 'rm -rf "$tmpdir"' 0
+
+workspaces_json=$(niri msg --json workspaces 2>/dev/null) || {
+	printf 'niri-workspace-picker: niri msg --json workspaces failed\n' >&2
+	exit 1
+}
+windows_json=$(niri msg --json windows 2>/dev/null) || {
+	printf 'niri-workspace-picker: niri msg --json windows failed\n' >&2
+	exit 1
+}
+
+printf '%s' "$windows_json" | jqf -r '.[] | .app_id // "unknown"' |
+	awk 'NF && !seen[$0]++' > "$tmpdir/appids"
+names_json=$(friendly_names_json "$tmpdir/appids") || {
+	printf 'niri-workspace-picker: desktop name lookup failed\n' >&2
+	exit 1
+}
+
+printf '%s\n%s\n%s\n' "$workspaces_json" "$windows_json" "$names_json" |
+	jqf --slurp -r '
+		def clean:
+			(if . == null then "" else tostring end)
+			| gsub("\\s+"; " ")
+			| gsub("^ +| +$"; "");
+		(.[0] // []) as $workspaces
+		| (.[1] // []) as $windows
+		| (.[2] // {}) as $names
+		| ($workspaces | map(select(.is_focused == true)) | .[0].output // "") as $current_output
+		| (($workspaces | map(select(.output != null and .output != "") | .output) | unique | length) > 1) as $multi_output
+		| (
+			$workspaces
+			| sort_by([
+				(if (($current_output != "") and ((.output // "") == $current_output)) then 0 else 1 end),
+				(.output // ""),
+				(.idx // 0)
+			])
+		)
+		| .[]
+		| . as $w
+		| ($windows | map(select(.workspace_id == $w.id))) as $ww
+		| ($ww | map(select(.id == $w.active_window_id)) | .[0]) as $active
+		| (($w.name // "") | clean) as $wname
+		| (($w.output // "") | clean) as $woutput
+		| (
+			(if $w.is_focused == true then "*" else " " end)
+			+ (if $w.is_urgent == true then "!" else " " end)
+			+ " "
+			+ (if ($multi_output and ($woutput != "")) then "[" + $woutput + "] " else "" end)
+			+ (if $wname != "" then $wname else "workspace " + (($w.idx // 0) | tostring) end)
+			+ " · " + ($ww | length | tostring) + " win"
+			+ (
+				if $active != null then
+					" · " + (($active.app_id // "unknown") as $app | (($names[$app] // $app) | clean))
+					+ (if (($active.title // "") | clean) != "" then " — " + (($active.title) | clean) else "" end)
+				else
+					" · empty"
+				end
+			)
+		) as $label
+		| ({
+			id: $w.id,
+			idx: $w.idx,
+			name: $w.name,
+			output: $w.output
+		} | tojson) + "\t" + $label
+	' > "$tmpdir/entries"
+
+case "$mode" in
+	move-column)
+		prompt='move column to> '
+		;;
+	move-window)
+		prompt='move window to> '
+		;;
+	*)
+		prompt='workspace> '
+		;;
+esac
+
+selected=$(fuzzel_select "$tmpdir/entries" "$prompt" 'workspace') || exit 0
+[ -n "$selected" ] || exit 0
+
+if [ "$mode" = move-column ] || [ "$mode" = move-window ]; then
+	reference=$(moved_workspace_reference "$selected") || {
+		printf 'niri-workspace-picker: cross-output moves require a named workspace\n' >&2
+		exit 1
+	}
+	if [ "$mode" = move-column ]; then
+		action=move-column-to-workspace
+	else
+		action=move-window-to-workspace
+	fi
+	niri_action "$action" "$reference" || {
+		printf 'niri-workspace-picker: niri action failed\n' >&2
+		exit 1
+	}
+else
+	focus_workspace "$selected" || {
+		printf 'niri-workspace-picker: niri action failed\n' >&2
+		exit 1
+	}
+fi

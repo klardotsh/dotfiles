@@ -1,0 +1,195 @@
+#!/bin/sh
+# Fuzzel picker for niri windows and applications.
+
+set -u
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$script_dir/niri-picker-lib.sh"
+
+usage() {
+	printf 'usage: %s [--app]\n' "$0"
+}
+
+app_mode=0
+for arg in "$@"; do
+	case "$arg" in
+		--app)
+			app_mode=1
+			;;
+		-h|--help)
+			usage
+			exit 0
+			;;
+		*)
+			usage >&2
+			exit 2
+			;;
+	esac
+done
+
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/niri-window-picker.XXXXXX") || exit 1
+trap 'rm -rf "$tmpdir"' 0
+
+windows_json=$(niri msg --json windows 2>/dev/null) || {
+	printf 'niri-window-picker: niri msg --json windows failed\n' >&2
+	exit 1
+}
+workspaces_json=$(niri msg --json workspaces 2>/dev/null) || {
+	printf 'niri-window-picker: niri msg --json workspaces failed\n' >&2
+	exit 1
+}
+
+printf '%s' "$windows_json" | jqf -r '.[] | .app_id // "unknown"' |
+	awk 'NF && !seen[$0]++' > "$tmpdir/appids"
+names_json=$(friendly_names_json "$tmpdir/appids") || {
+	printf 'niri-window-picker: desktop name lookup failed\n' >&2
+	exit 1
+}
+
+focus_window() {
+	local window_json window_id workspace_json
+	window_json=$1
+	window_id=$(printf '%s' "$window_json" | jqf -r '.window_id // ""')
+	[ -n "$window_id" ] || return 1
+	workspace_json=$(printf '%s' "$window_json" | jqf -c '.workspace // null')
+	if [ -n "$workspace_json" ] && [ "$workspace_json" != "null" ]; then
+		focus_workspace "$workspace_json" || return 1
+	fi
+	niri_action focus-window --id "$window_id"
+}
+
+if [ "$app_mode" -eq 1 ]; then
+	printf '%s\n%s\n%s\n' "$windows_json" "$workspaces_json" "$names_json" |
+		jqf --slurp -r '
+			def clean:
+				(if . == null then "" else tostring end)
+				| gsub("\\s+"; " ")
+				| gsub("^ +| +$"; "");
+			def workspace_text($workspace; $multi_output):
+				if $workspace == null then
+					"unknown workspace"
+				else
+					(($workspace.name // "") | clean) as $name
+					| (if $name != "" then $name else "ws " + (($workspace.idx // 0) | tostring) end) as $label
+					| if ($multi_output and ((($workspace.output // "") | clean) != "")) then
+						$label + " @ " + (($workspace.output // "") | clean)
+					else
+						$label
+					end
+				end;
+			def app_display($names; $app):
+				(($names[$app] // $app) | clean);
+			(.[0] // []) as $windows
+			| (.[1] // []) as $workspaces
+			| (.[2] // {}) as $names
+			| (($workspaces | map(select(.output != null and .output != "") | .output) | unique | length) > 1) as $multi_output
+			| ($windows | map(. + {app_id: (.app_id // "unknown")}) | sort_by(.app_id) | group_by(.app_id))
+			| .[]
+			| . as $g
+			| ($g[0].app_id) as $app
+			| (
+				app_display($names; $app)
+				+ " · " + ($g | length | tostring) + " win · "
+				+ (
+					$g
+					| map(
+						. as $w
+						| ($workspaces | map(select(.id == $w.workspace_id)) | .[0])
+						| workspace_text(.; $multi_output)
+					)
+					| unique
+					| sort
+					| join(", ")
+				)
+			) as $label
+			| ({app_id: $app} | tojson) + "\t" + $label
+		' > "$tmpdir/apps"
+
+	selected=$(fuzzel_select "$tmpdir/apps" 'app> ' 'application') || exit 0
+	[ -n "$selected" ] || exit 0
+	app_id=$(printf '%s' "$selected" | jqf -r '.app_id // ""') || exit 1
+	[ -n "$app_id" ] || exit 0
+	app_name=$(printf '%s' "$names_json" | jqf -r --arg app "$app_id" '.[$app] // $app') || app_name=$app_id
+	app_prompt=$app_name' window> '
+	app_filter=$app_id
+else
+	app_prompt='window> '
+	app_filter=''
+fi
+
+printf '%s\n%s\n%s\n' "$windows_json" "$workspaces_json" "$names_json" |
+	jqf --slurp -r --arg app "$app_filter" '
+		def clean:
+			(if . == null then "" else tostring end)
+			| gsub("\\s+"; " ")
+			| gsub("^ +| +$"; "");
+		def workspace_text($workspace; $multi_output):
+			if $workspace == null then
+				"unknown workspace"
+			else
+				(($workspace.name // "") | clean) as $name
+				| (if $name != "" then $name else "ws " + (($workspace.idx // 0) | tostring) end) as $label
+				| if ($multi_output and ((($workspace.output // "") | clean) != "")) then
+					$label + " @ " + (($workspace.output // "") | clean)
+				else
+					$label
+				end
+			end;
+		def app_display($names; $app):
+			(($names[$app] // $app) | clean);
+		(.[0] // []) as $windows
+		| (.[1] // []) as $workspaces
+		| (.[2] // {}) as $names
+		| ($workspaces | map(select(.is_focused == true)) | .[0]) as $current_ws
+		| (($workspaces | map(select(.output != null and .output != "") | .output) | unique | length) > 1) as $multi_output
+		| ($current_ws.id // null) as $current_workspace_id
+		| ($current_ws.active_window_id // null) as $focused_window_id
+		| ($windows | map(. + {app_id: (.app_id // "unknown")}))
+		| (if $app == "" then . else map(select(.app_id == $app)) end)
+		| sort_by([
+			(if .workspace_id == $current_workspace_id then 0 else 1 end),
+			(if .id == $focused_window_id then 0 else 1 end),
+			(.app_id | clean),
+			((.title // "") | clean)
+		])
+		| .[]
+		| . as $w
+		| ($workspaces | map(select(.id == $w.workspace_id)) | .[0]) as $ws
+		| (
+			(if $w.is_focused == true then "*" else " " end)
+			+ " " + app_display($names; $w.app_id)
+			+ (if (($w.title // "") | clean) != "" then " · " + (($w.title) | clean) else "" end)
+			+ " · " + workspace_text($ws; $multi_output)
+			+ (
+				if (($w.is_urgent == true) or ($w.is_floating == true)) then
+					" [" + (if $w.is_urgent == true then "!" else "" end)
+					+ (if $w.is_floating == true then "~" else "" end) + "]"
+				else
+					""
+				end
+			)
+		) as $label
+		| ({
+			window_id: $w.id,
+			workspace: (if $ws != null then {
+				id: $ws.id,
+				idx: $ws.idx,
+				name: $ws.name,
+				output: $ws.output
+			} else null end)
+		} | tojson) + "\t" + $label
+	' > "$tmpdir/windows"
+
+[ -s "$tmpdir/windows" ] || exit 0
+window_count=$(awk 'END { print NR + 0 }' "$tmpdir/windows")
+if [ "$window_count" -eq 1 ]; then
+	selected=$(awk -F '\t' 'NR == 1 { print $1 }' "$tmpdir/windows")
+else
+	selected=$(fuzzel_select "$tmpdir/windows" "$app_prompt" 'window title') || exit 0
+fi
+[ -n "$selected" ] || exit 0
+
+focus_window "$selected" || {
+	printf 'niri-window-picker: niri action failed\n' >&2
+	exit 1
+}

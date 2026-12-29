@@ -319,6 +319,12 @@ binds {
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T { spawn "ghostty"; }
     Mod+D { spawn "fuzzel"; }
+    // Fuzzel pickers for open windows and workspaces.
+    Mod+Space { spawn-sh "exec ~/bin/niri-window-picker"; }
+    Mod+Shift+Space { spawn-sh "exec ~/bin/niri-workspace-picker"; }
+    Mod+Ctrl+Space { spawn-sh "exec ~/bin/niri-workspace-picker --move-column"; }
+    Mod+Ctrl+Shift+Space { spawn-sh "exec ~/bin/niri-workspace-picker --move-window"; }
+    Mod+Ctrl+Tab { toggle-overview; }
     Super+Alt+L { spawn "swaylock" "-c" "000000"; }
 	Mod+O { spawn "ykclip-menu"; }
 	Mod+Shift+Comma { spawn "rofimoji"; }
