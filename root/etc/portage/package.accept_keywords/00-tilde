@@ -76,6 +76,9 @@ x11-terms/wezterm ~amd64
 
 =dev-python/freetype-py-2.5* ~amd64
 
+# updatecli 0.127.0 requires go >= 1.27.5.
+dev-lang/go ~amd64
+
 # Whatever, right?
 media-fonts/* ~amd64
 
