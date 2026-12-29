@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Show the current MPRIS track as a SwayOSD popup.
+# Show the current MPRIS track as a transient 3-second notification.
 set -u
 
 msg=$(playerctl metadata --format '{{artist}} - {{title}}' 2>/dev/null || true)
@@ -8,4 +8,5 @@ if [[ -z ${msg} ]]; then
 	msg="Nothing playing"
 fi
 
-swayosd-client --custom-message "${msg}" --custom-icon audio-x-generic
+exec notify-send --app-name=now-playing --transient \
+	--expire-time=3000 --icon=audio-x-generic "${msg}"

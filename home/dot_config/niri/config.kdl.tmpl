@@ -346,7 +346,7 @@ binds {
     XF86AudioMicMute      allow-when-locked=true { spawn "swayosd-client" "--input-volume" "mute-toggle"; }
 	XF86MonBrightnessUp   allow-when-locked=true { spawn "light" "-A" "5"; }
 	XF86MonBrightnessDown allow-when-locked=true { spawn "light" "-U" "5"; }
-	// MPRIS is no longer in the bar; media keys and Mod+M surface it as an OSD.
+	// MPRIS is an icon in Waybar; media keys and Mod+M show track info in a notification.
 	XF86AudioPlay         allow-when-locked=true { spawn "swayosd-client" "--playerctl" "play-pause"; }
 	XF86AudioPrev         allow-when-locked=true { spawn "swayosd-client" "--playerctl" "prev"; }
 	XF86AudioNext         allow-when-locked=true { spawn "swayosd-client" "--playerctl" "next"; }

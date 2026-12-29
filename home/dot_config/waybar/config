@@ -71,6 +71,16 @@
 		"tooltip": true,
 		"on-click": "ghostty -e impala"
 	},
+	"custom/mpris": {
+		"exec": "~/bin/waybar-mpris.sh",
+		"return-type": "json",
+		"interval": 1,
+		"tooltip": true,
+		"on-click": "sh -c 'exec ~/bin/now-playing.sh'",
+		"on-click-right": "swayosd-client --playerctl play-pause",
+		"on-scroll-up": "swayosd-client --playerctl next",
+		"on-scroll-down": "swayosd-client --playerctl prev"
+	},
 	"custom/weather": {
 		"format": "{}",
 		"format-alt": "{alt}: {}",
