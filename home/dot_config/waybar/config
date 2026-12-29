@@ -53,6 +53,15 @@
 		"tooltip": true,
 		"on-click": "pwvucontrol"
 	},
+	"custom/notifications": {
+		"exec": "~/bin/waybar-notifications.sh",
+		"return-type": "json",
+		"interval": 2,
+		"tooltip": true,
+		"on-click": "sh -c 'exec ~/bin/notification-center'",
+		"on-click-right": "~/bin/notifications-dnd toggle",
+		"on-click-middle": "~/bin/notifications-dnd toggle"
+	},
 	// iwd owns Wi-Fi; its built-in netconfig owns addressing. If we move to
 	// systemd-networkd later, only /etc/iwd/main.conf and .network files change.
 	"custom/network": {

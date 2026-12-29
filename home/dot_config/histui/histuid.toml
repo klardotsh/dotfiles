@@ -1,0 +1,3 @@
+# Keep notification history until it is cleared from the notification center.
+[history]
+max_notifications = 0

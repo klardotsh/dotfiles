@@ -1,0 +1,132 @@
+#!/bin/sh
+# Fuzzel browser for histui notification history.
+set -u
+
+if command -v jaq >/dev/null 2>&1; then
+	JSON_FILTER=jaq
+elif command -v jq >/dev/null 2>&1; then
+	JSON_FILTER=jq
+else
+	printf 'notification-center: jaq or jq is required\n' >&2
+	exit 127
+fi
+
+jqf() {
+	"$JSON_FILTER" "$@"
+}
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+
+die() {
+	printf 'notification-center: %s\n' "$*" >&2
+	exit 1
+}
+
+command -v histui >/dev/null 2>&1 || die 'histui is not installed'
+command -v fuzzel >/dev/null 2>&1 || die 'fuzzel is not installed'
+
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/notification-center.XXXXXX") || exit 1
+trap 'rm -rf "$tmpdir"' EXIT HUP INT TERM
+
+history_json=$(histui get --source histuid --format json --sort timestamp --order desc 2>/dev/null) ||
+	die 'failed to read notification history'
+
+printf '%s' "$history_json" | jqf -r --arg now "$(date +%s)" '
+	def clean:
+		(if . == null then "" else tostring end)
+		| gsub("\\s+"; " ")
+		| sub("^ +"; "")
+		| sub(" +$"; "");
+	def rel($now):
+		(($now | tonumber) - (.timestamp // 0)) as $d
+		| if $d < 0 then "future"
+		elif $d < 60 then "now"
+		elif $d < 3600 then ((($d / 60) | floor | tostring) + "m")
+		elif $d < 86400 then ((($d / 3600) | floor | tostring) + "h")
+		else ((($d / 86400) | floor | tostring) + "d") end;
+	.[]
+	| . as $n
+	| [
+		($n.histui_id // ""),
+		(
+			rel($now) + "  "
+			+ (($n.app_name // "") | clean) + "  "
+			+ (if (($n.summary // "") | clean) != "" then (($n.summary | clean)) else "(no summary)" end)
+			+ (if (($n.body // "") | clean) != "" then "  —  " + ((($n.body | clean)) | .[0:70]) else "" end)
+			+ (if ($n.urgency // 1) >= 2 then "  !" else "" end)
+		)
+	]
+	| @tsv
+' > "$tmpdir/entries" || die 'failed to format notification history'
+
+[ -s "$tmpdir/entries" ] || exit 0
+
+{
+	cat "$tmpdir/entries"
+	printf '__clear_all__\t── Clear all history… ──\n'
+} > "$tmpdir/menu"
+
+clear_all() {
+	choice=$(printf '%s\n%s\n' 'Yes, delete all history' 'No, keep history' |
+		fuzzel --dmenu --no-sort --no-run-if-empty --prompt 'Clear all history?> ' \
+			--lines 2 --width 45 --log-no-syslog) || exit 0
+	[ "$choice" = 'Yes, delete all history' ] || exit 0
+	histui prune --keep 0 >/dev/null || die 'failed to clear notification history'
+}
+
+lines=$(awk 'END { n = NR; if (n < 1) n = 1; if (n > 20) n = 20; print n }' "$tmpdir/menu")
+selected=$(fuzzel --dmenu --with-nth=2 --accept-nth=1 --match-nth=2 --no-sort \
+	--no-run-if-empty --prompt 'notification> ' --placeholder 'search history' \
+	--lines "$lines" --width 100 --log-no-syslog < "$tmpdir/menu") || exit 0
+[ -n "$selected" ] || exit 0
+
+if [ "$selected" = '__clear_all__' ]; then
+	clear_all
+	exit 0
+fi
+
+action=$(printf '%s\n' 'Re-show notification' 'Copy text' 'Delete from history' |
+	fuzzel --dmenu --no-sort --no-run-if-empty --prompt 'action> ' \
+		--lines 3 --width 45 --log-no-syslog) || exit 0
+[ -n "$action" ] || exit 0
+
+case "$action" in
+	'Re-show notification')
+		item_json=$(histui get --source histuid --id "$selected" --format json 2>/dev/null) ||
+			die 'failed to read notification'
+		app=$(printf '%s' "$item_json" | jqf -r '.[0].app_name // ""' 2>/dev/null || true)
+		summary=$(printf '%s' "$item_json" | jqf -r '.[0].summary // ""' 2>/dev/null || true)
+		body=$(printf '%s' "$item_json" | jqf -r '.[0].body // ""' 2>/dev/null || true)
+		urgency=$(printf '%s' "$item_json" | jqf -r '.[0].urgency_name // "normal"' 2>/dev/null || true)
+		icon=$(printf '%s' "$item_json" | jqf -r '.[0].icon_path // ""' 2>/dev/null || true)
+		[ -n "$app" ] || app='notification'
+		[ -n "$summary" ] || summary="$body"
+		[ -n "$summary" ] || summary='Notification'
+		set -- notify-send --app-name="$app" --urgency="${urgency:-normal}" \
+			--expire-time=10000 --transient
+		[ -n "$icon" ] && set -- "$@" --icon="$icon"
+		if [ -n "$body" ]; then
+			set -- "$@" -- "$summary" "$body"
+		else
+			set -- "$@" -- "$summary"
+		fi
+		was_dnd=0
+		if [ "$("$script_dir/notifications-dnd" status 2>/dev/null || true)" = on ]; then
+			was_dnd=1
+			fnottctl unpause >/dev/null 2>&1 || true
+		fi
+		if ! "$@"; then
+			[ "$was_dnd" -eq 0 ] || fnottctl pause >/dev/null 2>&1 || true
+			die 'notify-send failed'
+		fi
+		[ "$was_dnd" -eq 0 ] || fnottctl pause >/dev/null 2>&1 || true
+		;;
+	'Copy text')
+		text=$(histui get --source histuid --id "$selected" --field all 2>/dev/null) ||
+			die 'failed to read notification'
+		printf '%s' "$text" | wl-copy || die 'wl-copy failed'
+		;;
+	'Delete from history')
+		histui set "$selected" --delete >/dev/null || die 'failed to delete notification'
+		;;
+esac

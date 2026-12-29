@@ -351,6 +351,8 @@ binds {
 	XF86AudioPrev         allow-when-locked=true { spawn "swayosd-client" "--playerctl" "prev"; }
 	XF86AudioNext         allow-when-locked=true { spawn "swayosd-client" "--playerctl" "next"; }
 	Mod+M allow-when-locked=true { spawn-sh "exec ~/bin/now-playing.sh"; }
+	Mod+N { spawn-sh "exec ~/bin/notification-center"; }
+	Mod+Shift+N { spawn-sh "exec ~/bin/notifications-dnd toggle"; }
 
 	Mod+Alt+Shift+D { spawn "voxtype" "record" "toggle"; }
 	Mod+Alt+Shift+X { spawn "voxtype" "record" "cancel"; }

@@ -1,0 +1,75 @@
+#!/bin/sh
+# Toggle Do Not Disturb by pausing or unpausing fnott.
+#
+# fnott refuses Notify calls while paused. histuid monitor still sees those
+# calls on D-Bus and records them in history. State persists in
+# $XDG_STATE_HOME/notification-center/dnd.
+set -eu
+
+state_dir=${XDG_STATE_HOME:-$HOME/.local/state}/notification-center
+state_file=$state_dir/dnd
+
+read_state() {
+	state=off
+	if [ -r "$state_file" ]; then
+		value=$(sed -n '1p' "$state_file" 2>/dev/null || true)
+		case "$value" in
+			on|off) state=$value ;;
+		esac
+	fi
+	printf '%s' "$state"
+}
+
+write_state() {
+	mkdir -p "$state_dir"
+	printf '%s\n' "$1" > "$state_file"
+}
+
+apply_state() {
+	case "$1" in
+		on) fnottctl pause >/dev/null 2>&1 ;;
+		off) fnottctl unpause >/dev/null 2>&1 ;;
+		*) return 1 ;;
+	esac
+}
+
+case "${1:-status}" in
+	status)
+		printf '%s\n' "$(read_state)"
+		;;
+	on)
+		apply_state on || {
+			printf 'notifications-dnd: fnottctl pause failed\n' >&2
+			exit 1
+		}
+		write_state on
+		;;
+	off)
+		apply_state off || {
+			printf 'notifications-dnd: fnottctl unpause failed\n' >&2
+			exit 1
+		}
+		write_state off
+		;;
+	toggle)
+		current=$(read_state)
+		if [ "$current" = on ]; then
+			next=off
+		else
+			next=on
+		fi
+		apply_state "$next" || {
+			printf 'notifications-dnd: fnottctl %s failed\n' "$next" >&2
+			exit 1
+		}
+		write_state "$next"
+		;;
+	restore)
+		current=$(read_state)
+		apply_state "$current" || exit 0
+		;;
+	*)
+		printf 'usage: %s [status|on|off|toggle|restore]\n' "$0" >&2
+		exit 2
+		;;
+esac
