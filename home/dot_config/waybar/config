@@ -2,34 +2,79 @@
 // https://github.com/lokesh-krishna/dotfiles/blob/15e0d3734ba29a11efcecb6b8d6ca8e917c9d28e/tokyo-night/config/waybar/config
 {
 	"reload_style_on_change": true,
-	"layer": "bottom", // mostly prevents covering fullscreen windows
+	"layer": "top", // keeps the bar fixed during the niri overview
     "position": "top",
     "height": 30,
     // Match the niri window edge: gaps 16 + side struts 12 - focus-ring 4.
     "margin-left": 24,
     "margin-right": 24,
-    "modules-left": ["niri/workspaces"],
-	"modules-center": ["niri/window"],
-	"modules-right": [
-		"custom/slopstat",
-		"tray",
-		"custom/voxtype",
-		"custom/weather",
-		//"cpu",
-		"memory",
-		"custom/network",
-		"custom/volume",
-		"clock"
-	],
-    // Modules configuration
-	"niri/workspaces": {
-		"all-outputs": true,
-		"format": "{icon}",
-		"format-icons": {
-			"urgent": "",
-			"focused": "",
-			"default": ""
-		},
+	"modules-left": ["group/switchers"],
+	"modules-center": ["group/win"],
+	"group/switchers": {
+		"orientation": "horizontal",
+		"modules": [
+			"custom/switcher-overview",
+			"custom/switcher-workspace",
+			"custom/switcher-window",
+			"custom/switcher-move-column",
+			"custom/switcher-move-window"
+		]
+	},
+	"modules-right": ["group/status"],
+	"group/win": {
+		"orientation": "horizontal",
+		"modules": ["custom/window-app", "niri/window"]
+	},
+	"group/status": {
+		"orientation": "horizontal",
+		"modules": [
+			"custom/slopstat",
+			"tray",
+			"custom/voxtype",
+			"custom/weather",
+			//"cpu",
+			"custom/network",
+			"custom/mpris",
+			"custom/volume",
+			"custom/notifications",
+			"clock"
+		]
+	},
+	// Modules configuration
+	"custom/switcher-overview": {
+		"exec": "~/bin/waybar-switcher.sh overview",
+		"return-type": "json",
+		"interval": "once",
+		"tooltip": true,
+		"on-click": "niri msg action toggle-overview"
+	},
+	"custom/switcher-window": {
+		"exec": "~/bin/waybar-switcher.sh window",
+		"return-type": "json",
+		"interval": "once",
+		"tooltip": true,
+		"on-click": "sh -c 'exec ~/bin/niri-window-picker'"
+	},
+	"custom/switcher-workspace": {
+		"exec": "~/bin/waybar-switcher.sh workspace",
+		"return-type": "json",
+		"interval": "once",
+		"tooltip": true,
+		"on-click": "sh -c 'exec ~/bin/niri-workspace-picker'"
+	},
+	"custom/switcher-move-column": {
+		"exec": "~/bin/waybar-switcher.sh move-column",
+		"return-type": "json",
+		"interval": "once",
+		"tooltip": true,
+		"on-click": "sh -c 'exec ~/bin/niri-workspace-picker --move-column'"
+	},
+	"custom/switcher-move-window": {
+		"exec": "~/bin/waybar-switcher.sh move-window",
+		"return-type": "json",
+		"interval": "once",
+		"tooltip": true,
+		"on-click": "sh -c 'exec ~/bin/niri-workspace-picker --move-window'"
 	},
 	"custom/date": {
     		"format": "󰸗 {}",
@@ -40,9 +85,6 @@
 		"format": "{:%a %d %H:%M}",
 		"tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
 		"format-alt": "{:%Y-%m-%d}"
-	},
-	"memory": {
-		"format": " {}%"
 	},
 	// Compact indicators. See ~/bin/waybar-{volume,network}.sh for behavior.
 	// Battery lives in the tray (upowerwaytray), not in the bar.
@@ -90,8 +132,15 @@
 		"exec": "~/bin/weather-waybar.sh",
 		"on-click": "ghostty -e weathr --auto-location",
 	},
+	"custom/window-app": {
+		"exec": "~/bin/waybar-window-app",
+		"return-type": "json",
+		"interval": 1,
+		"tooltip": false,
+		"on-click": "sh -c 'exec ~/bin/niri-window-picker'"
+	},
 	"custom/slopstat": {
-		"format": "🤖 {}",
+		"format": "{}",
 		"interval": 60,
 		"exec": "slopstat bar --waybar",
 		"return-type": "json",

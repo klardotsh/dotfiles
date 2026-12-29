@@ -1,0 +1,43 @@
+#!/bin/sh
+# Emit the friendly desktop name for the focused niri window.
+
+set -u
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$script_dir/niri-picker-lib.sh"
+
+emit() {
+	jqf -n -c --arg text "$1" '{
+		text: ($text
+			| gsub("&"; "&amp;")
+			| gsub("<"; "&lt;")
+			| gsub(">"; "&gt;"))
+	}'
+}
+
+window_json=$(niri msg --json focused-window 2>/dev/null) || {
+	emit ''
+	exit 0
+}
+app_id=$(printf '%s' "$window_json" | jqf -r '.app_id // ""') || {
+	emit ''
+	exit 0
+}
+if [ -z "$app_id" ]; then
+	emit ''
+	exit 0
+fi
+
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/waybar-window-app.XXXXXX") || {
+	emit "$app_id"
+	exit 0
+}
+trap 'rm -rf "$tmpdir"' 0
+
+printf '%s\n' "$app_id" > "$tmpdir/appids"
+names_json=$(friendly_names_json "$tmpdir/appids") || {
+	emit "$app_id"
+	exit 0
+}
+app_name=$(printf '%s' "$names_json" | jqf -r --arg app "$app_id" '.[$app] // $app') || app_name=$app_id
+emit "$app_name"

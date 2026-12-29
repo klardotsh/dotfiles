@@ -1,0 +1,88 @@
+#!/bin/sh
+# Emit a compact Waybar workspace indicator for niri.
+
+set -u
+
+script_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+. "$script_dir/niri-picker-lib.sh"
+
+fallback() {
+	jqf -n -c --arg message "$1" '{text: "", tooltip: $message, class: "error"}'
+}
+
+tmpdir=$(mktemp -d "${TMPDIR:-/tmp}/waybar-workspace.XXXXXX") || exit 1
+trap 'rm -rf "$tmpdir"' 0
+
+workspaces_json=$(niri msg --json workspaces 2>/dev/null) || {
+	fallback 'niri msg --json workspaces failed'
+	exit 0
+}
+windows_json=$(niri msg --json windows 2>/dev/null) || {
+	fallback 'niri msg --json windows failed'
+	exit 0
+}
+
+printf '%s' "$windows_json" | jqf -r '.[] | .app_id // "unknown"' |
+	awk 'NF && !seen[$0]++' > "$tmpdir/appids"
+names_json=$(friendly_names_json "$tmpdir/appids") || {
+	fallback 'desktop name lookup failed'
+	exit 0
+}
+
+printf '%s\n%s\n%s\n' "$workspaces_json" "$windows_json" "$names_json" |
+	jqf --slurp -c '
+		def clean:
+			(if . == null then "" else tostring end)
+			| gsub("\\s+"; " ")
+			| gsub("^ +| +$"; "");
+		def pango:
+			gsub("&"; "&amp;")
+			| gsub("<"; "&lt;")
+			| gsub(">"; "&gt;");
+		(.[0] // []) as $workspaces
+		| (.[1] // []) as $windows
+		| (.[2] // {}) as $names
+		| ($workspaces | map(select(.is_focused == true)) | .[0]) as $workspace
+		| if $workspace == null then
+			{text: "", tooltip: "No focused workspace", class: "error"}
+		else
+			($windows | map(select(.workspace_id == $workspace.id))) as $ww
+			| (($workspace.name // "") | clean) as $name
+			| (if $name != "" then $name else "ws " + (($workspace.idx // 0) | tostring) end) as $label
+			| ($ww | length) as $count
+			| ($label + (if $count > 0 then " · " + ($count | tostring) else "" end)) as $text
+			| (
+				"Workspace " + (($workspace.idx // 0) | tostring)
+				+ (if $name != "" then " (" + $name + ")" else "" end)
+				+ " · " + ($count | tostring) + " window(s)"
+			) as $first_line
+			| (
+				$ww
+				| sort_by([
+					(if .id == $workspace.active_window_id then 0 else 1 end),
+					((.app_id // "unknown") | clean),
+					((.title // "") | clean)
+				])
+				| map(
+					. as $w
+					| (if $w.id == $workspace.active_window_id then "●" else "○" end)
+					+ " " + ((.app_id // "unknown") as $app | (($names[$app] // $app) | clean))
+					+ (if ((.title // "") | clean) != "" then " — " + ((.title) | clean) else "" end)
+				)
+			) as $window_lines
+			| (
+				[$first_line]
+				+ $window_lines[0:12]
+				+ (if $count > 12 then ["… " + (($count - 12) | tostring) + " more"] else [] end)
+				| join("\n")
+			) as $tooltip
+			| {
+				text: ($text | pango),
+				tooltip: ($tooltip | pango),
+				class: (if $workspace.is_urgent == true then "urgent" else "focused" end)
+			}
+		end
+	' || {
+	fallback 'failed to render workspace state'
+	exit 0
+}

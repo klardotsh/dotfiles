@@ -3,19 +3,24 @@
 * {
     border: none;
     border-radius: 0;
-    font-family: sans-serif;
+    font-family: "{{ .font.sans }}", sans-serif;
     font-size: 14pt;
     min-height: 0;
 }
 
-/* Keep Nerd Font/FA glyphs scoped to modules that need them. Do not put
- * these in the global font-family: they have broken metrics for prose and
- * digits, which distorts the clock and makes characters collide. */
-#workspaces button,
+/* Keep Nerd Font and Font Awesome glyphs scoped to modules that need them. */
+#custom-slopstat,
 #custom-weather,
 #custom-volume,
 #custom-network,
-#custom-voxtype {
+#custom-mpris,
+#custom-notifications,
+#custom-voxtype,
+#custom-switcher-overview,
+#custom-switcher-window,
+#custom-switcher-workspace,
+#custom-switcher-move-column,
+#custom-switcher-move-window {
     font-family: "{{ .font.sans }}", "Symbols Nerd Font", "Font Awesome 6 Free Solid", sans-serif;
 }
 
@@ -24,118 +29,170 @@ window#waybar {
     color: @fg;
 }
 
-#workspaces {
-	background-color: @bg;
-	margin: 0.25em 0;
-	border-radius: 0.25em;
+/* One capsule for the switchers, one for the window, one for status. */
+#switchers,
+#win,
+#status {
+    background-color: alpha(@bg, 0.86);
+    border: 1px solid alpha(@fg, 0.14);
+    border-radius: 12px;
+    margin: 0.25em 0;
 }
-#workspaces button {
-    padding: 0.25em 0.5em;
+
+#switchers {
+    color: @fg;
+    padding: 0.15em 0.25em;
+}
+
+#custom-switcher-overview,
+#custom-switcher-window,
+#custom-switcher-workspace,
+#custom-switcher-move-column,
+#custom-switcher-move-window {
+    background: transparent;
+    color: @fg;
+    margin: 0;
+    padding: 0.25em 0.45em;
+    border-radius: 8px;
+}
+
+#custom-switcher-overview:hover,
+#custom-switcher-window:hover,
+#custom-switcher-workspace:hover,
+#custom-switcher-move-column:hover,
+#custom-switcher-move-window:hover {
+    background-color: alpha(@fg, 0.10);
+    color: @accent-bright;
+}
+
+#win {
+    padding: 0.25em 0.7em;
+}
+
+#custom-window-app {
+    color: alpha(@fg, 0.72);
+    font-size: 12pt;
+    padding: 0 0.55em 0 0;
+}
+
+#window {
+    color: @fg;
+    padding: 0;
+}
+
+#status {
+    padding: 0.25em 0.35em;
+}
+
+#custom-slopstat,
+#tray,
+#custom-voxtype,
+#custom-weather,
+#custom-network,
+#custom-mpris,
+#custom-volume,
+#custom-notifications,
+#clock {
+	background: transparent;
+    color: @fg;
+    margin: 0;
+    padding: 0.15em 0.65em;
+}
+
+/* Hairline dividers keep the status capsule one visual surface. */
+#tray,
+#custom-voxtype,
+#custom-weather,
+#custom-network,
+#custom-mpris,
+#custom-volume,
+#custom-notifications,
+#clock {
+	border-left: 1px solid alpha(@fg, 0.10);
+}
+
+#custom-notifications.empty {
+	color: alpha(@fg, 0.55);
+}
+
+#custom-notifications.has-notifications {
+	color: @fg;
+}
+
+#custom-notifications.dnd {
+	color: @danger-bright;
+}
+
+#custom-notifications.unavailable {
+	color: @muted;
+}
+
+#custom-mpris.playing {
+	color: @accent-bright;
+}
+
+#custom-mpris.paused {
+	color: @muted;
+}
+
+#custom-mpris.empty,
+#custom-mpris.stopped {
+	padding: 0;
+	margin: 0;
+	min-width: 0;
+	border-left: none;
+}
+
+#custom-weather {
     color: @fg;
 }
 
-#workspaces button.focused {
-    color: @bg;
-    background-color: @accent-bright;
-    border-radius: 0.25em;
+#custom-voxtype.idle,
+#custom-voxtype.stopped {
+    color: alpha(@fg, 0.72);
 }
 
-#workspaces button:hover {
-	background-color: @info-bright;
-	color: @bg;
-	border-radius: 0.25em;
+#custom-voxtype.recording {
+    color: @danger-bright;
 }
 
-#custom-weather,
-#custom-date,
-#custom-slopstat,
-#custom-voxtype,
-#custom-volume,
-#custom-network,
-#clock,
-#memory,
-#window,
-#tray {
-	background-color: @bg;
-	padding: 0.25em 0.5em;
-	margin: 0.25em 0;
+#custom-voxtype.transcribing {
+    color: @warn-bright;
 }
 
-#custom-date {
-	color: @info-bright;
+#custom-network {
+    color: @fg;
 }
 
-#custom-power {
-	color: @bg;
-	background-color: @danger;
-	border-radius: 0.25em;
-	margin-right: 0.5em;
-	margin-top: 0.25em;
-	margin-bottom: 0.25em;
-	margin-left: 0;
-	padding: 0.25em 0.5em;
+#custom-network.ethernet {
+    color: @info-bright;
+}
+
+#custom-network.disconnected {
+    color: @danger-bright;
+}
+
+#custom-volume {
+    color: @fg;
+}
+
+#custom-volume.full {
+    color: @fg;
+}
+
+#custom-volume.attenuated {
+    color: @warn-bright;
+}
+
+#custom-volume.muted {
+    color: @muted;
+}
+
+#custom-volume.overamplified {
+    color: @danger-bright;
 }
 
 #clock {
     color: @fg;
-    border-radius: 0 0.25em 0.25em 0;
+    font-weight: 500;
 }
-
-#custom-volume {
-	color: @warn;
-}
-
-#custom-volume.full {
-	color: @ok-bright;
-}
-
-#custom-volume.attenuated {
-	color: @warn;
-}
-
-#custom-volume.muted {
-	color: @muted;
-}
-
-#custom-volume.overamplified {
-	color: @danger-bright;
-}
-
-#custom-network {
-	color: @info-bright;
-	border-radius: 0.25em 0px 0px 0.25em;
-}
-
-#custom-network.ethernet {
-	color: @ok-bright;
-}
-
-#custom-network.disconnected {
-	color: @danger-bright;
-}
-
-#custom-voxtype.recording {
-	color: @bg;
-	background-color: @danger;
-	animation: pulse 1s ease-in-out infinite;
-}
-
-#custom-voxtype.transcribing {
-	color: @bg;
-	background-color: @warn;
-}
-
-#custom-voxtype.idle {
-	color: @ok-bright;
-}
-
-#custom-voxtype.stopped {
-	color: @muted;
-}
-
-/*
-@keyframes pulse {
-	0%, 100% { opacity: 1; }
-	50% { opacity: 0.5; }
-}
-*/
