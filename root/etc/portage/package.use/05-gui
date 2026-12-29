@@ -24,7 +24,11 @@ dev-qt/qttools opengl
 dev-qt/qtdeclarative opengl
 dev-qt/qtwebengine opengl
 # vaapi? ( opengl )
-dev-qt/qtmultimedia opengl v4l
+# qml provides the QtMultimedia QML module that kdenlive imports.
+# qtmultimedia[qml] requires qtquick3d; its opengl and vulkan flags must
+# match qtbase.
+dev-qt/qtmultimedia opengl qml v4l
+dev-qt/qtquick3d opengl vulkan
 
 # qutebrowser needs webchannel, opengl matches above
 dev-python/pyqt6 opengl webchannel
