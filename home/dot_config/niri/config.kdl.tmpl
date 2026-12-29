@@ -550,6 +550,21 @@ binds {
     Mod+Shift+P { spawn "nirilock"; }
 }
 
+recent-windows {
+    debounce-ms 750
+    open-delay-ms 150
+    previews {
+        max-height 480
+        max-scale 0.5
+    }
+    binds {
+        Alt+Tab         { next-window; }
+        Alt+Shift+Tab   { previous-window; }
+        Alt+grave       { next-window     filter="app-id"; }
+        Alt+Shift+grave { previous-window filter="app-id"; }
+    }
+}
+
 gestures {
 	hot-corners {
 		off

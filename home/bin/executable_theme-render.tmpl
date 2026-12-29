@@ -243,6 +243,14 @@ layout {
         inactive-color "$muted"
     }
 }
+recent-windows {
+    highlight {
+        active-color "$accent_bright"
+        urgent-color "$danger_bright"
+        padding 20
+        corner-radius 8
+    }
+}
 EOF
 
 if [ -f "$config_dir/fnott/fnott.base.ini" ]; then
