@@ -43,7 +43,7 @@ if not_darwin; then
 	export CLUTTER_BACKEND=wayland
 	export SDL_VIDEODRIVER=wayland,x11
 
-	export XDG_CURRENT_DESKTOP=sway
+	export XDG_CURRENT_DESKTOP=niri
 	export XDG_SESSION_TYPE=wayland # otherwise gets set to 'tty', breaking WebRTC
 fi
 

@@ -1,0 +1,6 @@
+.config/i3status-rust/config.toml
+.config/jack/conf.xml
+.local/share/applications/Zoom-X11.desktop
+bin/ss_full.sh
+bin/ss_selection.sh
+bin/sway_exit.sh
