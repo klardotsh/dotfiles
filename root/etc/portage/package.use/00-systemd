@@ -1,1 +1,2 @@
 sys-apps/systemd boot
+sys-apps/zram-generator -man
