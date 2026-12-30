@@ -127,6 +127,7 @@ portage/sets/*
 !portage/sets/printing
 !portage/sets/waybar-applets
 !portage/sets/core-system
+!portage/sets/fonts
 !portage/sets/gui
 !portage/sets/nettools
 !portage/sets/storage
