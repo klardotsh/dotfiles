@@ -1,14 +1,1 @@
-# Compact Waybar replacements:
-# - volume icon opens pwvucontrol
-# - volume/mute/MPRIS popups come from swayosd
-# - Wi-Fi icon opens impala
-# - battery moves to the upowerwaytray tray icon
-# - weather icon opens weathr
-# - sans-serif bar text, icons from Symbols Nerd Font and Font Awesome
-media-sound/pwvucontrol
-gui-apps/swayosd
-net-wireless/impala
-sys-power/upowerwaytray
-app-misc/weathr
-media-fonts/symbols-nerd-font
-media-fonts/fontawesome
+# Deprecated compatibility alias. All packages moved to @gui.

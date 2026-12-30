@@ -15,6 +15,17 @@ gui-apps/darkman
 gui-terms/ghostty
 gui-terms/foot
 
+# Waybar applets:
+# - volume icon opens pwvucontrol
+# - volume/mute/MPRIS popups come from swayosd
+# - Wi-Fi icon opens impala from @nettools
+# - battery moves to the upowerwaytray tray icon
+# - weather icon opens weathr
+# Bar fonts and icons come from @fonts.
+media-sound/pwvucontrol
+gui-apps/swayosd
+sys-power/upowerwaytray
+app-misc/weathr
 
 # Desktop integration, clipboard, and notification tools.
 app-misc/cliphist
