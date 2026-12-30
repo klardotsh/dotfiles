@@ -1,0 +1,35 @@
+# Graphical session, shell, and display manager.
+gui-wm/niri
+gui-libs/greetd
+gui-apps/tuigreet
+gui-apps/waybar
+gui-apps/fuzzel
+gui-apps/fnott
+gui-apps/swayidle
+gui-apps/swaylock
+gui-apps/wl-clipboard
+gui-apps/wlsunset
+gui-apps/wtype
+gui-apps/xwayland-satellite
+gui-apps/darkman
+gui-terms/ghostty
+gui-terms/foot
+
+
+# Desktop integration, clipboard, and notification tools.
+app-misc/cliphist
+app-misc/histui
+app-misc/voxtype
+gui-apps/awww
+gui-apps/rofimoji
+x11-misc/rofi
+
+# XDG portals and theme backend.
+sys-apps/xdg-desktop-portal
+sys-apps/xdg-desktop-portal-gnome
+sys-apps/xdg-desktop-portal-gtk
+gui-libs/xdg-desktop-portal-wlr
+
+# Hardware controls.
+dev-libs/light
+sys-power/switcheroo-control

@@ -1,0 +1,5 @@
+# Network management and wireless tooling.
+net-wireless/iwd
+net-wireless/bluez
+net-wireless/impala
+net-wireless/bluetui
