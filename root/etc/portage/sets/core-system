@@ -1,0 +1,14 @@
+# Core system packages required by the root /etc configuration.
+
+# Memory, storage, and boot.
+sys-apps/zram-generator
+sys-kernel/gentoo-kernel
+sys-kernel/linux-firmware
+sys-boot/zfsbootmenu
+
+# Access and administration.
+app-admin/chezmoi
+app-admin/doas
+net-misc/openssh
+net-analyzer/fail2ban
+net-firewall/iptables

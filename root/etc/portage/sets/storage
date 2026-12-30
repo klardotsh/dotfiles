@@ -1,0 +1,3 @@
+# Storage and large-file data tools.
+sys-fs/zfs
+dev-vcs/git-annex

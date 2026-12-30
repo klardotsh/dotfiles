@@ -126,6 +126,8 @@ portage/sets/*
 !portage/sets/packervms
 !portage/sets/printing
 !portage/sets/waybar-applets
+!portage/sets/core-system
+!portage/sets/storage
 !systemd/
 systemd/*
 !systemd/resolved.conf
