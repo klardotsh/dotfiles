@@ -129,6 +129,7 @@ portage/sets/*
 !systemd/
 systemd/*
 !systemd/resolved.conf
+!systemd/zram-generator.conf
 !systemd/network/
 !systemd/system/
 systemd/network/*

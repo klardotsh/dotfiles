@@ -7,3 +7,4 @@ systemd/system.conf.d/watchdog.conf
 # pf4public's ungoogled-chromium ebuild now applies an equivalent GTK 4
 # search-path patch. A lingering user patch fails eapply_user.
 portage/patches/www-client/ungoogled-chromium/0003-gtk4-search-path-sigs.patch
+systemd/system/zram_swap.service
