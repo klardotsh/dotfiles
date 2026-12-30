@@ -1,14 +1,14 @@
 [Unit]
-Description=swww wallpaper daemon
-Documentation=https://github.com/LGFae/swww
-ConditionPathExists=/usr/bin/swww-daemon
+Description=awww wallpaper daemon
+Documentation=https://codeberg.org/LGFae/awww
+ConditionPathExists=/usr/bin/awww-daemon
 PartOf=graphical-session.target
 After=graphical-session.target
 Requisite=graphical-session.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/swww-daemon
+ExecStart=/usr/bin/awww-daemon
 Restart=on-failure
 RestartSec=2
 
