@@ -1,0 +1,12 @@
+# Audio, video, and music tools referenced by user configs and scripts.
+media-video/pipewire
+media-video/wireplumber
+media-video/mpv
+media-video/ffmpeg
+net-misc/yt-dlp
+media-sound/playerctl
+media-sound/ncmpcpp
+media-sound/mpd
+media-sound/pianobar
+media-sound/opus-tools
+media-libs/flac

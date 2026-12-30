@@ -1,0 +1,4 @@
+# Container and application sandbox tools referenced by distrobox.ini and desktop entries.
+app-containers/distrobox
+app-containers/podman
+app-containers/crun

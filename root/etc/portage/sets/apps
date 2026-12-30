@@ -1,0 +1,6 @@
+# General user applications.
+www-client/firefox
+www-client/ungoogled-chromium
+app-text/zathura
+app-text/zathura-pdf-mupdf
+net-news/newsraft

@@ -126,10 +126,16 @@ portage/sets/*
 !portage/sets/packervms
 !portage/sets/printing
 !portage/sets/waybar-applets
+!portage/sets/apps
+!portage/sets/containers
 !portage/sets/core-system
+!portage/sets/dev
 !portage/sets/fonts
 !portage/sets/gui
+!portage/sets/media
 !portage/sets/nettools
+!portage/sets/secrets
+!portage/sets/shell
 !portage/sets/storage
 !systemd/
 systemd/*

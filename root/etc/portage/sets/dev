@@ -1,0 +1,9 @@
+# Editors, VCS, and development helpers referenced by user configs.
+app-editors/neovim
+dev-vcs/git
+dev-vcs/git-lfs
+dev-vcs/git-interactive-rebase-tool
+dev-util/difftastic
+dev-util/shellcheck
+dev-util/opencode
+net-libs/nodejs
