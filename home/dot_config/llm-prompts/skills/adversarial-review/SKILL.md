@@ -12,7 +12,7 @@ description: |
   reviewer would", "type-safety review", before opening a pull request (PR) or
   merge request (MR) for agent-written code, or when a diff bumps a dependency
   version.
-compatibility: claude-code cursor codex gemini-cli opencode
+compatibility: claude-code cursor codex gemini-cli
 metadata:
   version: "1.2.0"
 ---

@@ -174,8 +174,6 @@ dev-build/gn ~amd64
 
 # When it comes to AI stuff, just accept that everything is bleeding edge always,
 # these people wouldn't know stability if it hit them in the face with a brick
-dev-util/opencode ~amd64
-dev-util/opencode-bin ~amd64
 sci-ml/huggingface_hub ~amd64
 sci-ml/hf_xet ~amd64
 

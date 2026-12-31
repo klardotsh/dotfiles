@@ -8,3 +8,6 @@ bin/sway_exit.sh
 .config/systemd/user/graphical-session.target.wants/swww.service
 .config/fish/functions/fuck.fish
 .config/thefuck/settings.py
+.config/opencode
+bin/on-dark-light-mode-toggle.sh
+.local/share/darkman/on-dark-light-mode-toggle.sh

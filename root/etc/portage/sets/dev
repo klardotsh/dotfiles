@@ -5,5 +5,4 @@ dev-vcs/git-lfs
 dev-vcs/git-interactive-rebase-tool
 dev-util/difftastic
 dev-util/shellcheck
-dev-util/opencode
 net-libs/nodejs
