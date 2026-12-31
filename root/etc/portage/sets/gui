@@ -32,7 +32,6 @@ app-misc/cliphist
 app-misc/histui
 app-misc/voxtype
 gui-apps/awww
-gui-apps/rofimoji
 x11-misc/rofi
 
 # XDG portals and theme backend.
