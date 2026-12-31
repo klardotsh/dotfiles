@@ -299,7 +299,6 @@ aws-assume() {
 }
 
 hash direnv 2>/dev/null && eval "$(direnv hook zsh)"
-hash thefuck 2>/dev/null && eval $(thefuck --alias)
 hash opam 2>/dev/null && eval $(opam env)
 
 available-fonts() {

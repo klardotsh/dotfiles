@@ -6,3 +6,5 @@ bin/ss_selection.sh
 bin/sway_exit.sh
 .config/systemd/user/swww.service
 .config/systemd/user/graphical-session.target.wants/swww.service
+.config/fish/functions/fuck.fish
+.config/thefuck/settings.py

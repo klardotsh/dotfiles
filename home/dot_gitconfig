@@ -9,8 +9,7 @@
 	verbose = true
 [alias]
 	# I constantly type "checkout" as "cechkout" or something otherwise
-	# ridiculous and have to fix it with https://github.com/nvbn/thefuck, so
-	# let's just make an easier alias
+	# ridiculous, so let's just make an easier alias
 	co = checkout
 
 	# These yanked straight outta https://hackernoon.com/lesser-known-git-commands-151a1918a60#.47hyswh0f

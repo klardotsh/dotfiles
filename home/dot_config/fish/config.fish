@@ -189,17 +189,6 @@ if status is-interactive
 	if type -q mise
 		mise activate fish | source
 	end
-
-	# `thefuck --alias` was dumped into ~/.config/fish/functions/fuck.fish,
-	# because Python's startup time is much, much slower than is acceptable
-	# to have in the hot path here.
-	#
-	# For cases when you override a command and turn it into an alias (e.g.
-	# alias sed=gsed or alias git=hub), you should add all them to the
-	# THEFUCK_OVERRIDDEN_ALIASES environment variable, separated by comma. For
-	# example, in your config.fish:
-	#
-	# set -x THEFUCK_OVERRIDDEN_ALIASES 'gsed,git'
 end
 
 fish_add_path ~/bin

@@ -6,7 +6,6 @@ app-shells/fzf
 app-shells/zoxide
 app-shells/direnv
 app-shells/pay-respects
-app-shells/thefuck
 app-misc/tmux
 sys-apps/bat
 sys-apps/eza
