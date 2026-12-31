@@ -13,7 +13,6 @@ gui-apps/wtype
 gui-apps/xwayland-satellite
 gui-apps/darkman
 gui-terms/ghostty
-gui-terms/foot
 
 # Waybar applets:
 # - volume icon opens pwvucontrol
@@ -32,7 +31,6 @@ app-misc/cliphist
 app-misc/histui
 app-misc/voxtype
 gui-apps/awww
-x11-misc/rofi
 
 # XDG portals and theme backend.
 sys-apps/xdg-desktop-portal

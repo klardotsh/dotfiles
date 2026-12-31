@@ -11,3 +11,6 @@ bin/sway_exit.sh
 .config/opencode
 bin/on-dark-light-mode-toggle.sh
 .local/share/darkman/on-dark-light-mode-toggle.sh
+.config/foot
+.config/rofimoji.rc
+bin/rofi_launcher.sh
