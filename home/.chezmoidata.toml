@@ -10,7 +10,7 @@
 #   - ~/.config/ghostty/config         (font family, features, theme)
 #   - ~/.config/waybar/style.css       (sans font family)
 #   - ~/.config/fuzzel/fuzzel.ini      (sans font family)
-#   - Firefox/LibreWolf user.js        (via run_set-firefox-monospace-font, uses the ui-monospace alias, every apply)
+#   - Firefox/LibreWolf user.js        (via run_onchange_set-firefox-monospace-font, uses the ui-monospace alias)
 #   - Generated colors (theme-render): waybar, fuzzel, mako, zathura, niri, fnott
 
 [font]
@@ -29,8 +29,8 @@ emoji = "Twitter Color Emoji"
 
 [theme]
 # Ghostty theme names for light mode and dark mode. These files come from the
-# iTerm2-Color-Schemes checkout at ~/.cache/ghostty-themes (make themes-sync;
-# ~/.config/ghostty/themes is a symlink to it).
+# iTerm2-Color-Schemes checkout at ~/.cache/ghostty-themes (make themes-sync
+# refreshes it; ~/.config/ghostty/themes is a symlink to it).
 light = "Gruvbox Light Hard"
 dark = "Gruvbox Dark Hard"
 

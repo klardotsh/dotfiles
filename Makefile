@@ -45,11 +45,17 @@ user-dry-run:
 
 themes-sync:
 	@if test -d "$(THEMES_DIR)/.git"; then \
-		git -C "$(THEMES_DIR)" fetch --depth 1 --no-tags origin && \
-		git -C "$(THEMES_DIR)" reset --hard FETCH_HEAD >/dev/null; \
+		if git -C "$(THEMES_DIR)" fetch --quiet --depth 1 --no-tags origin 2>/dev/null; then \
+			git -C "$(THEMES_DIR)" reset --hard FETCH_HEAD >/dev/null; \
+		else \
+			printf 'warning: could not update %s; using cached themes\n' "$(THEMES_DIR)" >&2; \
+		fi; \
 	else \
-		git clone --depth 1 --filter=blob:none --sparse "$(THEMES_REPO)" "$(THEMES_DIR)" && \
-		git -C "$(THEMES_DIR)" sparse-checkout set ghostty; \
+		git clone --quiet --depth 1 --filter=blob:none --sparse "$(THEMES_REPO)" "$(THEMES_DIR)" || { \
+			printf '%s\n' 'error: no cached theme checkout and clone failed' >&2; \
+			exit 1; \
+		}; \
+		git -C "$(THEMES_DIR)" sparse-checkout set ghostty >/dev/null; \
 	fi
 
 user-apply: themes-sync user-dry-run

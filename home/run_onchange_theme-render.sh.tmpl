@@ -1,5 +1,6 @@
 #!/bin/sh
 # Render generated app colors for the current darkman mode after apply.
+# theme data: {{ .theme | toJson }}
 set -eu
 
 mode=$(darkman get 2>/dev/null || true)
