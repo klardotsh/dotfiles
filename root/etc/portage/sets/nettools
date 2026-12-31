@@ -3,3 +3,4 @@ net-wireless/iwd
 net-wireless/bluez
 net-wireless/impala
 net-wireless/bluetui
+net-analyzer/speedtest-cli
