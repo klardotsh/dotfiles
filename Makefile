@@ -11,16 +11,19 @@ THEMES_REPO = https://github.com/mbadolato/iTerm2-Color-Schemes.git
 	user-add user-postapply systemd-user system-status system-diff system-dry-run \
 	system-apply system-add themes-sync lint
 
-LINT_SCRIPT = home/bin/executable_tmux.sh
+LINT_SCRIPTS = home/bin/executable_tmux.sh scripts/themes-sync.sh
+SHFMT_FLAGS = -i 4 -fn -ci
 # ASCII 35 is '#'. A literal '#' in a make variable starts a comment.
 SHELL_SCRIPTS = $(shell git ls-files -z | xargs -0 awk 'FNR == 1 && substr($$0, 1, 2) == sprintf("%c!", 35) && /(\/(sh|bash|dash|ksh)|env[ ]+(sh|bash|dash|ksh))( |$$)/ { print FILENAME }')
 
 # Older shell scripts have pre-existing warning-level findings. Gate every
-# shell script on errors, and check the maintained script at full severity.
+# shell script on errors, and check the maintained scripts at full severity.
 lint:
 	@command -v shellcheck >/dev/null 2>&1 || { printf '%s\n' 'shellcheck is not installed' >&2; exit 1; }
+	@command -v shfmt >/dev/null 2>&1 || { printf '%s\n' 'shfmt is not installed' >&2; exit 1; }
 	@shellcheck -x -S error $(SHELL_SCRIPTS)
-	@shellcheck -x $(LINT_SCRIPT)
+	@shellcheck -x $(LINT_SCRIPTS)
+	@shfmt $(SHFMT_FLAGS) -d $(LINT_SCRIPTS)
 
 bootstrap: user-init
 	@$(MAKE) systemd-user
@@ -44,19 +47,7 @@ user-dry-run:
 	$(CHEZMOI) --source "$(SOURCE_DIR)" apply --dry-run --verbose --no-pager
 
 themes-sync:
-	@if test -d "$(THEMES_DIR)/.git"; then \
-		if git -C "$(THEMES_DIR)" fetch --quiet --depth 1 --no-tags origin 2>/dev/null; then \
-			git -C "$(THEMES_DIR)" reset --hard FETCH_HEAD >/dev/null; \
-		else \
-			printf 'warning: could not update %s; using cached themes\n' "$(THEMES_DIR)" >&2; \
-		fi; \
-	else \
-		git clone --quiet --depth 1 --filter=blob:none --sparse "$(THEMES_REPO)" "$(THEMES_DIR)" || { \
-			printf '%s\n' 'error: no cached theme checkout and clone failed' >&2; \
-			exit 1; \
-		}; \
-		git -C "$(THEMES_DIR)" sparse-checkout set ghostty >/dev/null; \
-	fi
+	@scripts/themes-sync.sh "$(THEMES_DIR)" "$(THEMES_REPO)"
 
 user-apply: themes-sync user-dry-run
 	@printf 'Apply user changes? [y/N] '; read -r answer; \

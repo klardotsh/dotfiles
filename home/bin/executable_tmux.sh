@@ -217,7 +217,7 @@ pick_session()
     picker_status=$?
     case "$picker_status" in
         0) ;;
-        1|130) exit 0 ;;
+        1 | 130) exit 0 ;;
         127) die "picker command not found: $picker_cmd" ;;
         *) die "picker failed with status $picker_status: $picker_cmd" ;;
     esac
@@ -257,7 +257,7 @@ clean_helper_sessions()
     answer=
     read -r answer || true
     case "$answer" in
-        [yY]|[yY][eE][sS]) ;;
+        [yY] | [yY][eE][sS]) ;;
         *)
             printf '%s\n' 'Aborted.' >&2
             return 1
@@ -287,14 +287,14 @@ main()
 
     while [ "$#" -gt 0 ]; do
         case "$1" in
-            -h|--help)
+            -h | --help)
                 usage
                 exit 0
                 ;;
-            -l|--list)
+            -l | --list)
                 mode=pick
                 ;;
-            -p|--picker)
+            -p | --picker)
                 [ "$#" -ge 2 ] || die_with_usage "option $1 requires an argument"
                 picker_cmd=$2
                 [ -n "$picker_cmd" ] || die_with_usage 'picker command is empty'
